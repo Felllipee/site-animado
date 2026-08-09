@@ -70,15 +70,16 @@ export default function Preloader() {
           <div className="relative w-full flex justify-center bg-black">
             <video
               ref={videoRef}
-              src="/site-animado/abertura.mp4"
-              className="w-full h-auto max-h-[70vh] md:max-h-[80vh] object-contain object-bottom"
               autoPlay
               muted
               playsInline
+              className="w-full h-auto max-h-[70vh] md:max-h-[80vh] object-contain object-bottom"
               onEnded={handleVideoEnd}
               onError={handleVideoEnd}
               onTimeUpdate={handleTimeUpdate}
-            />
+            >
+              <source src="/abertura.mp4" type="video/mp4" />
+            </video>
             
             {/* Gradiente puxando o chão para o preto, mais curto conforme solicitado */}
             <div className="absolute inset-x-0 bottom-0 h-[15%] bg-gradient-to-t from-black via-black/80 to-transparent pointer-events-none" />
