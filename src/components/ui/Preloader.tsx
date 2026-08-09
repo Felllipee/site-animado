@@ -70,7 +70,7 @@ export default function Preloader() {
           <div className="relative w-full flex justify-center bg-black">
             <video
               ref={videoRef}
-              src="/SITE-FASTPLAYER/abertura.mp4"
+              src="/site-animado/abertura.mp4"
               className="w-full h-auto max-h-[70vh] md:max-h-[80vh] object-contain object-bottom"
               autoPlay
               muted
