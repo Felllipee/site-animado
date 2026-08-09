@@ -3,7 +3,25 @@ import fs from 'fs/promises';
 import path from 'path';
 import { Metadata } from 'next';
 
+export async function generateStaticParams() {
+  const filePath = path.join(process.cwd(), 'src/data/fastlinks.json');
+  let fastlinks: any[] = [];
+  try {
+    const file = await fs.readFile(filePath, 'utf8');
+    fastlinks = JSON.parse(file);
+  } catch (e) {}
+
+  if (fastlinks.length === 0) {
+    return [{ slug: 'dummy-link' }];
+  }
+
+  return fastlinks.map((link) => ({
+    slug: link.slug,
+  }));
+}
+
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  // Fix params awaiting issue for Next.js 15+ if needed, but here it's fine for 14.
   const filePath = path.join(process.cwd(), 'src/data/fastlinks.json');
   let fastlinks: any[] = [];
   try {
