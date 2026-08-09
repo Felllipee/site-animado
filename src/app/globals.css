@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+:root {
+  --background: #0f0f0f;
+  --foreground: #ffffff;
+  --primary: #e50914;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  
+  --font-inter: var(--font-inter);
+  --font-outfit: var(--font-outfit);
+}
+
+@layer base {
+  body {
+    background-color: transparent;
+    color: var(--foreground);
+    font-family: var(--font-inter), sans-serif;
+  }
+  
+  /* Gradientes curtos no topo e na base de cada seção */
+  section {
+    position: relative;
+  }
+  
+  section::before, section::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 120px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  
+  section::before {
+    top: -1px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+  }
+  
+  section::after {
+    bottom: -1px;
+    background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+  }
+}
+
+body {
+  background-color: transparent;
+  color: var(--foreground);
+  font-family: var(--font-inter), sans-serif;
+  overflow-x: hidden;
+}
+
+/* Base custom styles from FastPlayer HTML */
+.glass-card {
+  @apply bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl;
+}
+
+.netflix-input { 
+  background-color: #1a1a1a; 
+  border: 1px solid #333; 
+  transition: all 0.3s ease; 
+  color: white; 
+}
+
+.netflix-input:focus { 
+  border-color: #e50914; 
+  box-shadow: 0 0 10px rgba(229, 9, 20, 0.4); 
+  outline: none; 
+}
+
+.btn-netflix {
+  @apply bg-primary/20 text-white transition-all duration-300 font-medium 
+         border border-primary/50 backdrop-blur-md shadow-[0_0_15px_rgba(229,9,20,0.15)]
+         hover:bg-primary/40 hover:scale-105 hover:shadow-[0_0_25px_rgba(229,9,20,0.4)];
+}
+
+.glow-border { 
+  border-color: rgba(229, 9, 20, 0.3); 
+  box-shadow: 0 0 15px rgba(229, 9, 20, 0.1); 
+}
+
+@keyframes pulse-glow { 
+  0% { opacity: 0.6; } 
+  50% { opacity: 1; } 
+  100% { opacity: 0.6; } 
+}
+
+.pulsing { 
+  animation: pulse-glow 1.5s infinite ease-in-out; 
+}
+
+/* Hide scrollbar for smooth modern look */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0f0f0f;
+}
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e50914;
+}
