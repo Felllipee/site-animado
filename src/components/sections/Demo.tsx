@@ -223,7 +223,7 @@ export default function Demo({ movies = [], series = [] }: { movies?: any[], ser
             <VideoPlayer 
               title="Filmes"
               subtitle="Mais de 10.000 títulos"
-              poster="https://image.tmdb.org/t/p/original/8RKiZOlULXdCQAuIJxs1MId3BgB.jpg"
+              poster="https://i.ibb.co/LXnkKfNY/image.png"
               src="https://www.dropbox.com/scl/fi/a99xzf8bq7phc0bbtjjjk/Superman-l-Trailer-Dublado.mp4?rlkey=py6eh9d36qguwyzcwqru8oynh&st=txfuyud4&dl=1"
             />
           </motion.div>
