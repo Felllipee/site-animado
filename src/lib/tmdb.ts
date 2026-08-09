@@ -1,5 +1,5 @@
 // src/lib/tmdb.ts
-const TMDB_API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY || '';
+const TMDB_API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY || 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI3MzliODE3NTc1YmU2Y2JkNjhhMGU4ODZiYzQxNDg1MCIsIm5iZiI6MTY2MjIxODAzMy4zOTkwMDAyLCJzdWIiOiI2MzEzNmYzMTAyODQyMDAwODMwZDFjZTkiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.wAUnWnw_rV_dipNRCpolSudkAWUfNOpmAQ7eSeY_Sm0';
 const BASE_URL = 'https://api.themoviedb.org/3';
 
 export interface TMDBMovie {
