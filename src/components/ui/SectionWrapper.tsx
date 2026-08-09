@@ -55,7 +55,7 @@ export default function SectionWrapper({ children, movies, index }: { children: 
 
   if (!movies || movies.length === 0) return <div className="relative">{children}</div>;
   const movie = movies[movieIndex];
-  const backdrop = movie.backdrop_path ? `https://image.tmdb.org/t/p/original${movie.backdrop_path}` : 'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?q=80&w=2549&auto=format&fit=crop';
+  const backdrop = movie.backdrop_path ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}` : 'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?q=80&w=2549&auto=format&fit=crop';
 
   return (
     <div ref={containerRef} className="relative w-full overflow-hidden">

@@ -149,7 +149,7 @@ function Carousel({ title, data }: { title: string, data: any[] }) {
       >
         {/* Quadruple the data for seamless infinite scroll feeling */}
         {[...data, ...data, ...data, ...data].map((item, index) => {
-          const imageSrc = item.poster_path ? `https://image.tmdb.org/t/p/original${item.poster_path}` : item.image;
+          const imageSrc = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : item.image;
           const displayTitle = item.title || item.name;
           return (
           <motion.div 

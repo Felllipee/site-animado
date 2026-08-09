@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 export default function Preloader() {
   const [isVisible, setIsVisible] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [showSkip, setShowSkip] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -15,10 +16,15 @@ export default function Preloader() {
     // In case the video fails to load or auto-play is blocked, we set a fallback timeout
     const fallbackTimeout = setTimeout(() => {
       handleVideoEnd();
-    }, 15000); // 15 seconds fallback for safety
+    }, 12000); // 12 seconds fallback for safety
+
+    const skipTimeout = setTimeout(() => {
+      setShowSkip(true);
+    }, 2500);
 
     return () => {
       clearTimeout(fallbackTimeout);
+      clearTimeout(skipTimeout);
       document.body.style.overflow = '';
     };
   }, []);
@@ -64,7 +70,22 @@ export default function Preloader() {
           className="fixed inset-0 z-[100] bg-black flex flex-col"
         >
           {/* Espaço flexível superior para centralizar verticalmente em telas altas */}
-          <div className="flex-1" />
+          <div className="flex-1 relative">
+            {/* Botão de Pular */}
+            <AnimatePresence>
+              {showSkip && (
+                <motion.button
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={handleVideoEnd}
+                  className="absolute top-8 right-8 z-[110] text-white/50 hover:text-white bg-white/5 hover:bg-white/10 px-4 py-2 rounded-full backdrop-blur-md text-sm font-medium transition-all"
+                >
+                  Pular Abertura
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
 
           {/* Container do Vídeo */}
           <div className="relative w-full flex justify-center bg-black">
