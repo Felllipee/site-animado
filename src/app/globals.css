@@ -18,7 +18,7 @@
 
 @layer base {
   body {
-    background-color: transparent;
+    background-color: #000000;
     color: var(--foreground);
     font-family: var(--font-inter), sans-serif;
   }
@@ -50,7 +50,7 @@
 }
 
 body {
-  background-color: transparent;
+  background-color: #000000;
   color: var(--foreground);
   font-family: var(--font-inter), sans-serif;
   overflow-x: hidden;

@@ -34,7 +34,7 @@ export default async function RootLayout({
       lang="pt-BR"
       className={`${inter.variable} ${outfit.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-transparent text-white overflow-x-hidden font-inter">
+      <body className="min-h-full flex flex-col bg-black text-white overflow-x-hidden font-inter">
         <Preloader />
         <SeasonalEffects />
         <CursorTrail />
