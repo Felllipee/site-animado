@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastPlayer - Player de Mídia Rápido e Leve</title>
+
+    <!-- Google Fonts: Inter & Outfit (matching site-animado-main) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --background: #0f0f0f;
+            --black: #000000;
+            --foreground: #ffffff;
+            --primary: #e50914;
+            --primary-glow: rgba(229, 9, 20, 0.4);
+            --text-muted: #a3a3a3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+            background-color: var(--black);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--black);
+            color: var(--foreground);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #262626;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Preloader */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: var(--black);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .preloader-logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #fff;
+            animation: pulse-glow 1.5s infinite ease-in-out;
+        }
+        .preloader-logo span {
+            color: var(--primary);
+        }
+        .preloader-bar {
+            width: 180px;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 999px;
+            margin-top: 1.2rem;
+            overflow: hidden;
+            position: relative;
+        }
+        .preloader-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -50%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            animation: loading-bar 1.2s infinite ease-in-out;
+        }
+
+        @keyframes loading-bar {
+            0% { left: -50%; }
+            100% { left: 100%; }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; text-shadow: 0 0 10px rgba(229, 9, 20, 0.2); }
+            50% { opacity: 1; text-shadow: 0 0 25px rgba(229, 9, 20, 0.6); }
+        }
+
+        /* Cursor Trail Canvas */
+        #cursor-trail {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.25rem 2rem;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .nav-brand {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+        .nav-brand span {
+            color: var(--primary);
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        /* SectionWrapper TMDB + Flashlight Reveal (matching SectionWrapper.tsx) */
+        section {
+            position: relative;
+            padding: 6rem 1.5rem;
+            overflow: hidden;
+        }
+        .section-bg-wrap {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .section-bg-base {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.3;
+            transition: background-image 1s ease;
+        }
+        .section-bg-blur {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .section-bg-flashlight {
+            position: absolute;
+            inset: 0;
+            -webkit-mask-image: radial-gradient(circle 600px at var(--mx, -999px) var(--my, -999px), black 0%, transparent 100%);
+            mask-image: radial-gradient(circle 600px at var(--mx, -999px) var(--my, -999px), black 0%, transparent 100%);
+        }
+        .section-bg-sharp {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.9);
+            transition: background-image 1s ease;
+        }
+        .section-bg-tint {
+            position: absolute;
+            inset: 0;
+            background: rgba(229, 9, 20, 0.1);
+            mix-blend-mode: overlay;
+        }
+        .section-bg-fade {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, #000000 0%, transparent 22%, transparent 78%, #000000 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Glass Card & Glow */
+        .glass-card {
+            background: rgba(18, 18, 18, 0.48);
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+            transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+        }
+        .glass-card:hover {
+            background: rgba(25, 25, 25, 0.62);
+            transform: translateY(-6px);
+            border-color: rgba(229, 9, 20, 0.5);
+            box-shadow: 0 0 32px rgba(229, 9, 20, 0.22), 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Netflix Button */
+        .btn-netflix {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(229, 9, 20, 0.22);
+            color: #ffffff;
+            padding: 0.95rem 2.2rem;
+            border-radius: 0.65rem;
+            border: 1px solid rgba(229, 9, 20, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(229, 9, 20, 0.2);
+            transition: all 0.3s ease;
+        }
+        .btn-netflix:hover {
+            background: rgba(229, 9, 20, 0.45);
+            transform: scale(1.05);
+            box-shadow: 0 0 28px rgba(229, 9, 20, 0.5);
+            color: #fff;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding-top: 8rem;
+            background: transparent;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            background: rgba(229, 9, 20, 0.15);
+            border: 1px solid rgba(229, 9, 20, 0.4);
+            color: #ff4d57;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+        }
+        .hero h1 {
+            font-size: clamp(2.8rem, 6vw, 4.8rem);
+            margin-bottom: 1.25rem;
+            background: linear-gradient(to bottom, #ffffff 30%, #a3a3a3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero h1 span {
+            background: linear-gradient(135deg, #e50914, #ff4d57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 650px;
+            margin: 0 auto 2.5rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        .section-header h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 0.75rem;
+            color: #fff;
+        }
+        .section-header p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Grid Layouts */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Step Cards */
+        .step-card {
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+        .step-number {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 1.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            background: rgba(229, 9, 20, 0.2);
+            border: 1px solid rgba(229, 9, 20, 0.5);
+            box-shadow: 0 0 20px rgba(229, 9, 20, 0.25);
+        }
+        .step-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+        }
+        .step-card p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+        }
+
+        /* Compatibility / Device Cards */
+        .device-card {
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .device-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1.25rem;
+            text-shadow: 0 0 20px rgba(229, 9, 20, 0.4);
+        }
+        .device-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.4rem;
+        }
+        .device-card > p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+        .install-steps {
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-top: auto;
+        }
+        .install-steps h4 {
+            color: #ff4d57;
+            font-size: 1.05rem;
+            margin-bottom: 0.85rem;
+        }
+        .install-steps ol {
+            padding-left: 1.25rem;
+            color: #d4d4d4;
+            font-size: 0.92rem;
+        }
+        .install-steps li {
+            margin-bottom: 0.45rem;
+        }
+
+        /* FAQ Section */
+        .faq-list {
+            max-width: 850px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .faq-item {
+            overflow: hidden;
+        }
+        .faq-question {
+            width: 100%;
+            padding: 1.35rem 1.75rem;
+            background: transparent;
+            color: #fff;
+            border: none;
+            text-align: left;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: color 0.3s ease;
+        }
+        .faq-question:hover {
+            color: #ff4d57;
+        }
+        .faq-question i {
+            color: var(--primary);
+            transition: transform 0.3s ease;
+        }
+        .faq-item.active .faq-question i {
+            transform: rotate(180deg);
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, padding 0.35s ease;
+            padding: 0 1.75rem;
+            color: var(--text-muted);
+            font-size: 0.98rem;
+        }
+        .faq-item.active .faq-answer {
+            max-height: 220px;
+            padding: 0 1.75rem 1.35rem;
+        }
+
+        /* Final CTA */
+        .final-cta {
+            text-align: center;
+            background: radial-gradient(circle at 50% 50%, rgba(229, 9, 20, 0.22) 0%, #000000 70%);
+        }
+        .final-cta-box {
+            padding: 4rem 2rem;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+        .final-cta h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 1rem;
+        }
+        .final-cta p {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: #050505;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 4rem 1.5rem 2.5rem;
+            text-align: center;
+        }
+        .footer-brand {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+        }
+        .footer-brand span {
+            color: var(--primary);
+        }
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin: 1.5rem 0;
+        }
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+        .footer-copy {
+            color: #666;
+            font-size: 0.85rem;
+            max-width: 700px;
+            margin: 1.5rem auto 0;
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =========================================================
+           APP FAKE DEMO (Fiel ao APP FAKE: Home, LiveTV, Filmes, Séries, Busca, Favoritos, Temas)
+           ========================================================= */
+        .app-demo-frame {
+            background: var(--app-bg, #000000);
+            color: var(--app-text, #ffffff);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 1.25rem;
+            overflow: hidden;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(229, 9, 20, 0.18);
+            display: grid;
+            grid-template-columns: 88px 1fr;
+            min-height: 620px;
+            max-height: 680px;
+            position: relative;
+        }
+        .app-demo-frame[data-theme="dark"] {
+            --app-bg: #000000;
+            --app-surface: #1a1a1a;
+            --app-primary: #0D99FF;
+            --app-text: #ffffff;
+            --app-muted: #9ca3af;
+        }
+        .app-demo-frame[data-theme="hbo"] {
+            --app-bg: #0B0B1F;
+            --app-surface: #14142B;
+            --app-primary: #8A2BE2;
+            --app-text: #ffffff;
+            --app-muted: #B3B3CC;
+        }
+        .app-demo-frame[data-theme="prime"] {
+            --app-bg: #0F171E;
+            --app-surface: #1A242F;
+            --app-primary: #00A8E1;
+            --app-text: #ffffff;
+            --app-muted: #94a3b8;
+        }
+        .app-demo-frame[data-theme="light"] {
+            --app-bg: #FFFFFF;
+            --app-surface: #F2F2F2;
+            --app-primary: #0D99FF;
+            --app-text: #000000;
+            --app-muted: #666666;
+        }
+
+        .app-sidebar {
+            background: rgba(15, 15, 15, 0.96);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1.25rem 0.4rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .app-demo-frame[data-theme="light"] .app-sidebar {
+            background: #eaeaea;
+            border-right-color: rgba(0, 0, 0, 0.08);
+        }
+        .app-logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding-bottom: 0.9rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 0.4rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            text-align: center;
+        }
+        .app-logo span { color: var(--app-primary); }
+        .app-nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.28rem;
+            width: 100%;
+            padding: 0.65rem 0.25rem;
+            border-radius: 0.5rem;
+            border: none;
+            background: transparent;
+            color: var(--app-muted);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        .app-nav-btn i {
+            font-size: 1.15rem;
+        }
+        .app-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--app-text);
+        }
+        .app-nav-btn.active {
+            background: transparent;
+            color: var(--app-primary);
+        }
+        .app-main {
+            overflow-y: auto;
+            padding: 1.5rem;
+            position: relative;
+        }
+        .app-hero-banner {
+            position: relative;
+            border-radius: 1rem;
+            overflow: hidden;
+            height: 250px;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            padding: 1.5rem;
+            margin-bottom: 1.75rem;
+        }
+        .app-hero-banner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, var(--app-bg) 5%, rgba(0,0,0,0.4) 60%, transparent 100%);
+        }
+        .app-hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 520px;
+        }
+        .app-hero-content h3 {
+            font-size: 1.75rem;
+            color: #fff;
+            margin-bottom: 0.4rem;
+        }
+        .app-hero-content p {
+            font-size: 0.85rem;
+            color: #d4d4d4;
+            margin-bottom: 0.9rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .app-btn {
+            background: var(--app-primary);
+            color: #fff;
+            border: none;
+            padding: 0.55rem 1.2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+        .app-btn:hover { transform: scale(1.04); opacity: 0.92; }
+        .app-btn-outline {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.55rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+        .app-row-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .app-poster-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+            gap: 0.9rem;
+            margin-bottom: 1.75rem;
+        }
+        .app-poster-card {
+            background: var(--app-surface);
+            border-radius: 0.65rem;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+            position: relative;
+        }
+        .app-poster-card:hover {
+            transform: scale(1.05);
+            border-color: var(--app-primary);
+        }
+        .app-poster-card img {
+            width: 100%;
+            height: 175px;
+            object-fit: cover;
+            display: block;
+        }
+        .app-poster-title {
+            padding: 0.5rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .app-channel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 0.85rem;
+        }
+        .app-channel-card {
+            background: var(--app-surface);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        .app-channel-card:hover {
+            border-color: var(--app-primary);
+            transform: translateY(-2px);
+        }
+        .app-channel-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 0.5rem;
+            background: var(--app-primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        .app-chips {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+        }
+        .app-chip {
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            background: var(--app-surface);
+            color: var(--app-muted);
+            border: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        .app-chip.active {
+            background: var(--app-primary);
+            color: #fff;
+            border-color: var(--app-primary);
+        }
+        .app-search-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 0.65rem;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: var(--app-surface);
+            color: var(--app-text);
+            font-size: 0.95rem;
+            margin-bottom: 1.25rem;
+            outline: none;
+        }
+        .app-search-input:focus {
+            border-color: var(--app-primary);
+        }
+        .app-modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            z-index: 20;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .app-modal-overlay.open {
+            display: flex;
+        }
+        .app-modal-box {
+            background: var(--app-surface);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 1rem;
+            max-width: 560px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+        .app-modal-close {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0,0,0,0.65);
+            color: #fff;
+            cursor: pointer;
+            z-index: 3;
+        }
+        @media (max-width: 768px) {
+            .app-demo-frame {
+                grid-template-columns: 1fr;
+                max-height: none;
+            }
+            .app-sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                border-right: none;
+                border-bottom: 1px solid rgba(255,255,255,0.08);
+            }
+            .app-logo { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            section {
+                padding: 4.5rem 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="preloader-logo">FAST<span>PLAYER</span></div>
+        <div class="preloader-bar"></div>
+    </div>
+
+    <!-- Red Glowing Cursor Trail -->
+    <canvas id="cursor-trail"></canvas>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="#" class="nav-brand">FAST<span>PLAYER</span></a>
+        <div class="nav-links">
+            <a href="#app-demo" class="btn-netflix" style="padding: 0.5rem 1.15rem; font-size: 0.88rem;"><i class="fa-solid fa-tv"></i> Demo do App</a>
+            <a href="#how-works">Como funciona</a>
+            <a href="#compatibility">Compatibilidade</a>
+            <a href="#faq">FAQ</a>
+            <a href="https://wa.me/5511953390946?text=VI%20O%20ANUNCIO%20DA%20FASTPLAYER%20QUERO%20UM%20TESTE%20GRATIS" target="_blank" rel="noopener noreferrer" class="btn-netflix" style="padding: 0.55rem 1.35rem; font-size: 0.9rem;">Testar 24h Grátis</a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="top">
+        <div class="container reveal visible">
+            <div class="hero-badge"><i class="fa-solid fa-bolt"></i> Interface de Luxo &amp; Ultra Rápida</div>
+            <h1>O Player de Mídia <span>Mais Rápido</span> e Leve</h1>
+            <p>Desfrute de desempenho máximo em Android TV, Fire Stick, TV Box e PC. Teste grátis por 24 horas e organize suas fontes com fluidez absoluta.</p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="#app-demo" class="btn-netflix">
+                    <i class="fa-solid fa-tv"></i> Testar Demo do App Agora
+                </a>
+                <a href="https://wa.me/5511953390946?text=VI%20O%20ANUNCIO%20DA%20FASTPLAYER%20QUERO%20UM%20TESTE%20GRATIS" target="_blank" rel="noopener noreferrer" class="btn-netflix" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.25);">
+                    <i class="fa-solid fa-play"></i> Testar Grátis por 24h
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- APP FAKE INTERACTIVE DEMO SECTION -->
+    <section id="app-demo">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Demonstração Interativa do FastPlayer</h2>
+                <p>Simulação interativa das telas do aplicativo: Início, TV, Filmes, Séries, Jogos, Buscar, Favoritos e Ajustes</p>
+            </div>
+
+            <div class="app-demo-frame reveal" id="app-demo-frame" data-theme="dark">
+                <aside class="app-sidebar">
+                    <div class="app-logo"><i class="fa-solid fa-play" style="color: var(--app-primary); font-size: 1.2rem;"></i><span>FAST</span></div>
+                    <button class="app-nav-btn active" onclick="switchAppTab('home', this)"><i class="fa-solid fa-house"></i><span>Início</span></button>
+                    <button class="app-nav-btn" onclick="switchAppTab('livetv', this)"><i class="fa-solid fa-tv"></i><span>TV</span></button>
+                    <button class="app-nav-btn" onclick="switchAppTab('movies', this)"><i class="fa-solid fa-film"></i><span>Filmes</span></button>
+                    <button class="app-nav-btn" onclick="switchAppTab('series', this)"><i class="fa-solid fa-clapperboard"></i><span>Séries</span></button>
+                    <button class="app-nav-btn" onclick="switchAppTab('sports', this)"><i class="fa-solid fa-futbol"></i><span>Jogos</span></button>
+                    <button class="app-nav-btn" onclick="switchAppTab('search', this)"><i class="fa-solid fa-magnifying-glass"></i><span>Buscar</span></button>
+                    <button class="app-nav-btn" onclick="switchAppTab('favorites', this)"><i class="fa-solid fa-bookmark"></i><span>Favoritos</span></button>
+                    <button class="app-nav-btn" onclick="switchAppTab('themes', this)"><i class="fa-solid fa-gear"></i><span>Ajustes</span></button>
+                </aside>
+
+                <main class="app-main" id="app-main-content">
+                    <!-- Dynamic app screen rendered here -->
+                </main>
+
+                <!-- Detail / Player Modal inside the Fake App -->
+                <div class="app-modal-overlay" id="app-modal">
+                    <div class="app-modal-box">
+                        <button class="app-modal-close" onclick="closeAppModal()"><i class="fa-solid fa-xmark"></i></button>
+                        <div id="app-modal-body"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS SECTION -->
+    <section id="how-works">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Como funciona</h2>
+                <p>Comece a usar em apenas 3 passos simples</p>
+            </div>
+            <div class="grid-3">
+                <div class="glass-card step-card reveal">
+                    <div class="step-number">1</div>
+                    <h3>Download</h3>
+                    <p>Baixe o aplicativo diretamente na loja da sua TV ou pelo site fastplayer.shop.</p>
+                </div>
+                <div class="glass-card step-card reveal">
+                    <div class="step-number">2</div>
+                    <h3>Instalação</h3>
+                    <p>Siga o passo a passo rápido para Android TV, Fire Stick, TV Box ou PC.</p>
+                </div>
+                <div class="glass-card step-card reveal">
+                    <div class="step-number">3</div>
+                    <h3>Comece a Assistir</h3>
+                    <p>Aproveite 24h de teste grátis e organize suas fontes de mídia com interface premium.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COMPATIBILITY SECTION -->
+    <section id="compatibility">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Compatibilidade</h2>
+                <p>Funciona perfeitamente nos seus dispositivos favoritos</p>
+            </div>
+            <div class="grid-3">
+                <div class="glass-card device-card reveal">
+                    <div class="device-icon"><i class="fa-brands fa-android"></i></div>
+                    <h3>Android TV</h3>
+                    <p>Smart TVs com sistema Android TV e TV Box</p>
+                    <div class="install-steps">
+                        <h4>Instalação Android TV</h4>
+                        <ol>
+                            <li>Acesse a loja de apps da sua TV</li>
+                            <li>Busque por "FastPlayer"</li>
+                            <li>Clique em Instalar</li>
+                            <li>Abra o app e curta o teste</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="glass-card device-card reveal">
+                    <div class="device-icon"><i class="fa-solid fa-fire"></i></div>
+                    <h3>Fire Stick</h3>
+                    <p>Amazon Fire Stick e Fire TV</p>
+                    <div class="install-steps">
+                        <h4>Instalação Fire Stick</h4>
+                        <ol>
+                            <li>Do menu principal, vá em "Buscar"</li>
+                            <li>Digite "FastPlayer"</li>
+                            <li>Selecione "Download" ou "Obter"</li>
+                            <li>Abra o app e curta o teste</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="glass-card device-card reveal">
+                    <div class="device-icon"><i class="fa-solid fa-desktop"></i></div>
+                    <h3>PC</h3>
+                    <p>Computadores com Windows</p>
+                    <div class="install-steps">
+                        <h4>Instalação PC</h4>
+                        <ol>
+                            <li>Visite fastplayer.shop no seu navegador</li>
+                            <li>Clique em "Download para PC"</li>
+                            <li>Abra o arquivo .exe baixado</li>
+                            <li>Siga as instruções de instalação</li>
+                            <li>Inicie o FastPlayer e teste grátis</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section id="faq">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Perguntas Frequentes</h2>
+                <p>Tire suas dúvidas sobre o FastPlayer</p>
+            </div>
+            <div class="faq-list">
+                <div class="glass-card faq-item reveal">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>O FastPlayer é um serviço de IPTV?</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        Não, o FastPlayer é apenas um player de mídia. Cada usuário adiciona as suas próprias fontes de mídia. Não vendemos canais, filmes ou séries.
+                    </div>
+                </div>
+                <div class="glass-card faq-item reveal">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>O que eu preciso ter para usar o FastPlayer?</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        O FastPlayer funciona em Android TV, Fire Stick, TV Box e PC. Você precisa de uma conexão com a internet e dos seus próprios arquivos de mídia ou fontes de streaming.
+                    </div>
+                </div>
+                <div class="glass-card faq-item active reveal">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>O teste gratuito realmente dura 24 horas?</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        Sim, oferecemos 24 horas grátis para novos usuários testarem todos os recursos do player sem compromisso.
+                    </div>
+                </div>
+                <div class="glass-card faq-item reveal">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Como faço para cancelar após o teste?</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        Você pode cancelar a qualquer momento nas configurações da sua conta. Nenhuma cobrança será feita se cancelado antes do fim do período de 24 horas.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL CTA SECTION -->
+    <section class="final-cta" id="download">
+        <div class="container">
+            <div class="glass-card final-cta-box reveal">
+                <h2>Pronto para experimentar?</h2>
+                <p>Baixe o FastPlayer agora e tenha 24 horas grátis para testar todos os recursos.</p>
+                <a href="https://wa.me/5511953390946?text=VI%20O%20ANUNCIO%20DA%20FASTPLAYER%20QUERO%20UM%20TESTE%20GRATIS" target="_blank" rel="noopener noreferrer" class="btn-netflix">
+                    <i class="fa-brands fa-whatsapp"></i> Começar Grátis Agora
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-brand">FAST<span>PLAYER</span></div>
+            <p style="color: var(--text-muted);">Player de mídia rápido e leve para Android TV, Fire Stick, TV Box e PC</p>
+            <div class="footer-links">
+                <a href="#how-works">Como funciona</a>
+                <a href="#compatibility">Compatibilidade</a>
+                <a href="#faq">FAQ</a>
+                <a href="#download">Download</a>
+            </div>
+            <p class="footer-copy">
+                FastPlayer © 2026. Todos os direitos reservados. O FastPlayer é apenas um player de mídia. Cada usuário é responsável pelas suas próprias fontes de conteúdo. O teste gratuito de 24 horas está disponível para novos usuários.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Preloader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('hidden');
+            }, 450);
+        });
+
+        // FAQ Accordion
+        function toggleFaq(btn) {
+            const item = btn.closest('.faq-item');
+            item.classList.toggle('active');
+        }
+
+        // Scroll Reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+        // Red Glowing Cursor Trail (matching CursorTrail.tsx)
+        const canvas = document.getElementById('cursor-trail');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({
+                    x: e.clientX,
+                    y: e.clientY,
+                    radius: Math.random() * 4 + 2,
+                    alpha: 0.7,
+                    vx: (Math.random() - 0.5) * 1.2,
+                    vy: (Math.random() - 0.5) * 1.2
+                });
+            }
+        });
+
+        function animateTrail() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.025;
+                p.radius *= 0.96;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(229, 9, 20, ${p.alpha})`;
+                ctx.shadowColor = 'rgba(229, 9, 20, 0.8)';
+                ctx.shadowBlur = 12;
+                ctx.fill();
+            }
+            requestAnimationFrame(animateTrail);
+        }
+        animateTrail();
+
+        // TMDB SectionWrapper + Flashlight Reveal (matching SectionWrapper.tsx)
+        const TMDB_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI3MzliODE3NTc1YmU2Y2JkNjhhMGU4ODZiYzQxNDg1MCIsIm5iZiI6MTY2MjIxODAzMy4zOTkwMDAyLCJzdWIiOiI2MzEzNmYzMTAyODQyMDAwODMwZDFjZTkiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.wAUnWnw_rV_dipNRCpolSudkAWUfNOpmAQ7eSeY_Sm0';
+        const fallbackBackdrops = [
+            'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?q=80&w=2549&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1509347528160-9a9e3378fc04?q=80&w=2000&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=2000&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=2000&auto=format&fit=crop'
+        ];
+
+        const sections = Array.from(document.querySelectorAll('section'));
+        const sectionBgs = sections.map((sec) => {
+            const wrap = document.createElement('div');
+            wrap.className = 'section-bg-wrap';
+            wrap.innerHTML = `
+                <div class="section-bg-base"></div>
+                <div class="section-bg-blur"></div>
+                <div class="section-bg-flashlight">
+                    <div class="section-bg-sharp"></div>
+                    <div class="section-bg-tint"></div>
+                </div>
+                <div class="section-bg-fade"></div>
+            `;
+            sec.insertBefore(wrap, sec.firstChild);
+            return {
+                sec,
+                base: wrap.querySelector('.section-bg-base'),
+                sharp: wrap.querySelector('.section-bg-sharp'),
+                flashlight: wrap.querySelector('.section-bg-flashlight'),
+                movieIdx: 0
+            };
+        });
+
+        function updateFlashlight(clientX, clientY) {
+            sectionBgs.forEach(({ sec, flashlight }) => {
+                const rect = sec.getBoundingClientRect();
+                flashlight.style.setProperty('--mx', `${clientX - rect.left}px`);
+                flashlight.style.setProperty('--my', `${clientY - rect.top}px`);
+            });
+        }
+
+        window.addEventListener('mousemove', (e) => updateFlashlight(e.clientX, e.clientY));
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) updateFlashlight(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) updateFlashlight(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        async function initSectionBackdrops() {
+            let backdrops = [];
+            try {
+                const res = await fetch('https://api.themoviedb.org/3/trending/all/day?language=pt-BR', {
+                    headers: { 'Authorization': `Bearer ${TMDB_TOKEN}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    backdrops = (data.results || [])
+                        .filter(m => m.backdrop_path)
+                        .map(m => `https://image.tmdb.org/t/p/w1280${m.backdrop_path}`);
+                }
+            } catch (e) {
+                console.warn('TMDB fallback ativo');
+            }
+
+            if (backdrops.length === 0) backdrops = fallbackBackdrops;
+
+            sectionBgs.forEach((item) => {
+                item.movieIdx = Math.floor(Math.random() * backdrops.length);
+                const url = `url('${backdrops[item.movieIdx]}')`;
+                item.base.style.backgroundImage = url;
+                item.sharp.style.backgroundImage = url;
+            });
+
+            setInterval(() => {
+                sectionBgs.forEach((item) => {
+                    item.movieIdx = (item.movieIdx + 1) % backdrops.length;
+                    const url = `url('${backdrops[item.movieIdx]}')`;
+                    item.base.style.backgroundImage = url;
+                    item.sharp.style.backgroundImage = url;
+                });
+            }, 40000);
+        }
+
+        initSectionBackdrops();
+
+        // =========================================================
+        // APP FAKE INTERACTIVE DEMO LOGIC
+        // =========================================================
+        let appMovies = [];
+        let appSeries = [];
+        let appFavorites = [];
+        let currentAppTab = 'home';
+        let liveCategory = 'Todos';
+
+        const fakeChannels = [
+            { name: 'Fast Sports HD', cat: 'Esportes', epg: 'Ao Vivo: Brasileirão Série A' },
+            { name: 'CineMax Action', cat: 'Filmes', epg: 'Ao Vivo: Missão Impossível' },
+            { name: 'News 24h Brasil', cat: 'Notícias', epg: 'Ao Vivo: Jornal da Noite' },
+            { name: 'KidsToon HD', cat: 'Infantil', epg: 'Ao Vivo: Aventuras Animadas' },
+            { name: 'Premiere Arena', cat: 'Esportes', epg: 'Ao Vivo: Pré-Jogo Especial' },
+            { name: 'TeleCine Pipoca', cat: 'Filmes', epg: 'Ao Vivo: Comédia em Família' }
+        ];
+
+        async function loadAppFakeData() {
+            try {
+                const [mRes, sRes] = await Promise.all([
+                    fetch('https://api.themoviedb.org/3/trending/movie/week?language=pt-BR', { headers: { 'Authorization': `Bearer ${TMDB_TOKEN}` } }),
+                    fetch('https://api.themoviedb.org/3/trending/tv/week?language=pt-BR', { headers: { 'Authorization': `Bearer ${TMDB_TOKEN}` } })
+                ]);
+                if (mRes.ok) appMovies = (await mRes.json()).results || [];
+                if (sRes.ok) appSeries = (await sRes.json()).results || [];
+            } catch (e) {
+                console.warn('Usando dados fallback no App Fake');
+            }
+            renderAppTab('home');
+        }
+
+        function switchAppTab(tab, btn) {
+            currentAppTab = tab;
+            document.querySelectorAll('.app-nav-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderAppTab(tab);
+        }
+
+        function toggleAppFavorite(id) {
+            const all = [...appMovies, ...appSeries];
+            const item = all.find(x => x.id === id);
+            if (!item) return;
+            const exists = appFavorites.some(f => f.id === id);
+            if (exists) {
+                appFavorites = appFavorites.filter(f => f.id !== id);
+            } else {
+                appFavorites.push(item);
+            }
+            if (currentAppTab === 'favorites') renderAppTab('favorites');
+        }
+
+        function openAppDetail(id) {
+            const all = [...appMovies, ...appSeries];
+            const item = all.find(x => x.id === id);
+            if (!item) return;
+            const title = item.title || item.name || 'Título';
+            const backdrop = item.backdrop_path ? `https://image.tmdb.org/t/p/w780${item.backdrop_path}` : fallbackBackdrops[0];
+            const isFav = appFavorites.some(f => f.id === id);
+
+            document.getElementById('app-modal-body').innerHTML = `
+                <div style="height: 210px; background: url('${backdrop}') center/cover no-repeat; position: relative;">
+                    <div style="position:absolute; inset:0; background: linear-gradient(to top, var(--app-surface), transparent);"></div>
+                </div>
+                <div style="padding: 1.25rem 1.5rem 1.5rem;">
+                    <h3 style="font-size: 1.4rem; margin-bottom: 0.4rem;">${title}</h3>
+                    <p style="font-size: 0.85rem; color: var(--app-muted); margin-bottom: 1rem;">${item.overview || 'Conteúdo disponível em Full HD / 4K no FastPlayer.'}</p>
+                    <div style="display:flex; gap: 0.6rem; flex-wrap: wrap;">
+                        <button class="app-btn" onclick="playSimulatedVideo('${title.replace(/'/g, "\\'")}')"><i class="fa-solid fa-play"></i> Assistir Agora</button>
+                        <button class="app-btn-outline" style="color: var(--app-text); border-color: rgba(255,255,255,0.25);" onclick="toggleAppFavorite(${id}); openAppDetail(${id});">
+                            <i class="fa-solid fa-bookmark"></i> ${isFav ? 'Remover Favorito' : 'Favoritar'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('app-modal').classList.add('open');
+        }
+
+        function playSimulatedVideo(title) {
+            const videoUrl = 'https://www.dropbox.com/scl/fi/ahbfea24za38hw6hua282/VID-20261206-WA0043.mp4?rlkey=a0ptd7op24g2rlf6yk6ydadiy&st=o79xyk1r&dl=1';
+            document.getElementById('app-modal-body').innerHTML = `
+                <div style="background:#000; padding: 1rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; padding-right:2rem;">
+                        <h4 style="color:#fff; font-size:1rem; margin:0;">${title}</h4>
+                    </div>
+                    <video src="${videoUrl}" controls autoplay playsinline style="width:100%; max-height:360px; border-radius:0.5rem; background:#000; display:block;"></video>
+                    <div style="margin-top:0.9rem; text-align:right;">
+                        <button class="app-btn" onclick="closeAppModal()">Fechar Player</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('app-modal').classList.add('open');
+        }
+
+        function closeAppModal() {
+            document.getElementById('app-modal').classList.remove('open');
+        }
+
+        function setFakeAppTheme(theme) {
+            document.getElementById('app-demo-frame').setAttribute('data-theme', theme);
+            renderAppTab('themes');
+        }
+
+        function renderPosterCards(list) {
+            return list.slice(0, 10).map(item => {
+                const title = item.title || item.name || 'Título';
+                const poster = item.poster_path ? `https://image.tmdb.org/t/p/w342${item.poster_path}` : fallbackBackdrops[0];
+                return `
+                    <div class="app-poster-card" onclick="openAppDetail(${item.id})">
+                        <img src="${poster}" alt="${title}" loading="lazy">
+                        <div class="app-poster-title">${title}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAppTab(tab) {
+            const main = document.getElementById('app-main-content');
+            if (tab === 'home') {
+                const featured = appMovies[0] || { id: 0, title: 'FastPlayer Cinema', overview: 'Assista aos seus filmes e séries favoritos com velocidade máxima.', backdrop_path: '' };
+                const heroBg = featured.backdrop_path ? `https://image.tmdb.org/t/p/w1280${featured.backdrop_path}` : fallbackBackdrops[0];
+                main.innerHTML = `
+                    <div class="app-hero-banner" style="background-image: url('${heroBg}');">
+                        <div class="app-hero-content">
+                            <h3>${featured.title || featured.name}</h3>
+                            <p>${featured.overview || ''}</p>
+                            <button class="app-btn" onclick="openAppDetail(${featured.id})"><i class="fa-solid fa-play"></i> Assistir</button>
+                            <button class="app-btn-outline" onclick="toggleAppFavorite(${featured.id})"><i class="fa-solid fa-bookmark"></i> Favoritar</button>
+                        </div>
+                    </div>
+                    <div class="app-row-title"><span>Top Filmes em Alta</span></div>
+                    <div class="app-poster-row">${renderPosterCards(appMovies)}</div>
+                    <div class="app-row-title"><span>Séries Populares</span></div>
+                    <div class="app-poster-row">${renderPosterCards(appSeries)}</div>
+                `;
+            } else if (tab === 'livetv') {
+                const cats = ['Todos', 'Esportes', 'Filmes', 'Notícias', 'Infantil'];
+                const filtered = liveCategory === 'Todos' ? fakeChannels : fakeChannels.filter(c => c.cat === liveCategory);
+                main.innerHTML = `
+                    <div class="app-row-title"><span>TV ao Vivo &amp; EPG</span></div>
+                    <div class="app-chips">
+                        ${cats.map(c => `<button class="app-chip ${c === liveCategory ? 'active' : ''}" onclick="liveCategory='${c}'; renderAppTab('livetv');">${c}</button>`).join('')}
+                    </div>
+                    <div class="app-channel-grid">
+                        ${filtered.map(ch => `
+                            <div class="app-channel-card" onclick="playSimulatedVideo('${ch.name}')">
+                                <div class="app-channel-icon">TV</div>
+                                <div>
+                                    <div style="font-weight:700; font-size:0.92rem;">${ch.name}</div>
+                                    <div style="font-size:0.75rem; color:var(--app-muted);">${ch.epg}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (tab === 'movies') {
+                main.innerHTML = `
+                    <div class="app-row-title"><span>Catálogo de Filmes</span></div>
+                    <div class="app-poster-row">${renderPosterCards(appMovies)}</div>
+                `;
+            } else if (tab === 'series') {
+                main.innerHTML = `
+                    <div class="app-row-title"><span>Catálogo de Séries</span></div>
+                    <div class="app-poster-row">${renderPosterCards(appSeries)}</div>
+                `;
+            } else if (tab === 'sports') {
+                const games = [
+                    { title: 'Flamengo x Palmeiras', league: 'Brasileirão Série A', time: 'AO VIVO • 21:30' },
+                    { title: 'Real Madrid x Barcelona', league: 'La Liga', time: 'HOJE • 17:00' },
+                    { title: 'Man. City x Arsenal', league: 'Premier League', time: 'AMANHÃ • 13:30' },
+                    { title: 'Lakers x Celtics', league: 'NBA', time: 'AO VIVO • 22:00' }
+                ];
+                main.innerHTML = `
+                    <div class="app-row-title"><span>Jogos ao Vivo</span></div>
+                    <div class="app-channel-grid">
+                        ${games.map(g => `
+                            <div class="app-channel-card" onclick="playSimulatedVideo('${g.title}')">
+                                <div class="app-channel-icon"><i class="fa-solid fa-futbol"></i></div>
+                                <div>
+                                    <div style="font-weight:700; font-size:0.9rem;">${g.title}</div>
+                                    <div style="font-size:0.75rem; color:var(--app-muted);">${g.league} • <span style="color:var(--app-primary);">${g.time}</span></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (tab === 'search') {
+                main.innerHTML = `
+                    <div class="app-row-title"><span>Buscar no FastPlayer</span></div>
+                    <input type="text" class="app-search-input" placeholder="Digite o nome de um filme ou série..." oninput="filterAppSearch(this.value)">
+                    <div class="app-poster-row" id="app-search-results">${renderPosterCards([...appMovies, ...appSeries])}</div>
+                `;
+            } else if (tab === 'favorites') {
+                main.innerHTML = `
+                    <div class="app-row-title"><span>Meus Favoritos (${appFavorites.length})</span></div>
+                    ${appFavorites.length ? `<div class="app-poster-row">${renderPosterCards(appFavorites)}</div>` : `<p style="color:var(--app-muted);">Nenhum favorito ainda. Clique em qualquer filme ou série para favoritar.</p>`}
+                `;
+            } else if (tab === 'themes') {
+                const current = document.getElementById('app-demo-frame').getAttribute('data-theme');
+                const themes = [
+                    { id: 'dark', name: 'Dark Padrão', color: '#0D99FF' },
+                    { id: 'hbo', name: 'HBO Purple', color: '#8A2BE2' },
+                    { id: 'prime', name: 'Prime Blue', color: '#00A8E1' },
+                    { id: 'light', name: 'Light Mode', color: '#0D99FF' }
+                ];
+                main.innerHTML = `
+                    <div class="app-row-title"><span>Temas do Aplicativo (Theme.kt)</span></div>
+                    <div class="app-channel-grid">
+                        ${themes.map(t => `
+                            <div class="app-channel-card" style="border-color: ${current === t.id ? t.color : 'rgba(255,255,255,0.1)'}" onclick="setFakeAppTheme('${t.id}')">
+                                <div class="app-channel-icon" style="background:${t.color};"><i class="fa-solid fa-palette"></i></div>
+                                <div>
+                                    <div style="font-weight:700;">${t.name}</div>
+                                    <div style="font-size:0.75rem; color:var(--app-muted);">${current === t.id ? 'Ativo' : 'Clique para aplicar'}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function filterAppSearch(q) {
+            const query = q.toLowerCase().trim();
+            const all = [...appMovies, ...appSeries];
+            const filtered = query ? all.filter(i => (i.title || i.name || '').toLowerCase().includes(query)) : all;
+            document.getElementById('app-search-results').innerHTML = renderPosterCards(filtered);
+        }
+
+        loadAppFakeData();
+    </script>
+</body>
+</html>
