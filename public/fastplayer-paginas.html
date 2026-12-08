@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>FastPlayer - Páginas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --background:#0f0f0f; --black:#000000; --foreground:#ffffff;
+  --primary:#e50914; --primary-glow:rgba(229,9,20,.4); --text-muted:#a3a3a3;
+  --bottom-padding:0px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden;background:var(--black)}
+body{font-family:'Inter',sans-serif;background:var(--black);color:var(--foreground);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3,h4{font-family:'Outfit',sans-serif;font-weight:700;line-height:1.2;letter-spacing:-.02em}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#262626;border-radius:4px}::-webkit-scrollbar-thumb:hover{background:var(--primary)}
+#preloader{position:fixed;inset:0;background:var(--black);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s,visibility .6s}
+#preloader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.preloader-logo{font-family:'Outfit',sans-serif;font-size:2.5rem;font-weight:800;letter-spacing:2px;color:#fff;animation:pulse-glow 1.5s infinite ease-in-out}
+.preloader-logo span{color:var(--primary)}
+.preloader-bar{width:180px;height:3px;background:rgba(255,255,255,.1);border-radius:999px;margin-top:1.2rem;overflow:hidden;position:relative}
+.preloader-bar::after{content:'';position:absolute;top:0;left:-50%;width:50%;height:100%;background:linear-gradient(90deg,transparent,var(--primary),transparent);animation:loading-bar 1.2s infinite ease-in-out}
+@keyframes loading-bar{0%{left:-50%}100%{left:100%}}
+@keyframes pulse-glow{0%,100%{opacity:.6;text-shadow:0 0 10px rgba(229,9,20,.2)}50%{opacity:1;text-shadow:0 0 25px rgba(229,9,20,.6)}}
+#cursor-trail{position:fixed;inset:0;pointer-events:none;z-index:9998}
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 1.25rem;background:rgba(0,0,0,.65);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.nav-brand{font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:800;color:#fff;text-decoration:none;letter-spacing:.5px;white-space:nowrap}
+.nav-brand span{color:var(--primary)}
+.nav-cta{white-space:nowrap}
+.pagebar{position:fixed;top:65px;left:0;right:0;z-index:99;background:rgba(5,5,5,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);padding:.6rem .75rem}
+.pagebar-inner{max-width:1200px;margin:0 auto;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+.page-btn{text-decoration:none;min-height:40px;padding:.5rem .95rem;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text-muted);font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem;transition:all .25s}
+.page-btn:hover{color:#fff;border-color:rgba(229,9,20,.5)}
+.page-btn.active{background:rgba(229,9,20,.22);border-color:rgba(229,9,20,.6);color:#fff;box-shadow:0 0 16px rgba(229,9,20,.25)}
+section{position:relative;padding:5.5rem 1.25rem 4rem;overflow:hidden}
+.container{max-width:1200px;margin:0 auto;position:relative;z-index:5}
+.page{display:none}.page.active{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem 1rem;border-radius:999px;background:rgba(229,9,20,.15);border:1px solid rgba(229,9,20,.4);color:#ff4d57;font-size:.82rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:1.25rem}
+.page-head{text-align:center;margin-bottom:3rem;padding-top:7.5rem}
+.page-head h1{font-size:clamp(2.2rem,5vw,3.6rem);margin-bottom:.9rem;background:linear-gradient(to bottom,#fff 30%,#a3a3a3 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.page-head h1 span{background:linear-gradient(135deg,#e50914,#ff4d57);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.page-head p{font-size:1.1rem;color:var(--text-muted);max-width:640px;margin:0 auto}
+.section-header{text-align:center;margin:3.5rem 0 2.5rem}
+.section-header h2{font-size:clamp(1.7rem,3.5vw,2.4rem);margin-bottom:.6rem}
+.section-header p{color:var(--text-muted);max-width:600px;margin:0 auto}
+.glass-card{background:rgba(18,18,18,.55);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.12);border-radius:1rem;box-shadow:0 25px 50px -12px rgba(0,0,0,.75);transition:transform .35s,border-color .35s,box-shadow .35s,background .35s}
+.glass-card:hover{background:rgba(25,25,25,.65);transform:translateY(-5px);border-color:rgba(229,9,20,.5);box-shadow:0 0 32px rgba(229,9,20,.2),0 25px 50px -12px rgba(0,0,0,.85)}
+.btn-netflix{display:inline-flex;align-items:center;gap:.6rem;background:rgba(229,9,20,.22);color:#fff;padding:.9rem 1.9rem;border-radius:.65rem;border:1px solid rgba(229,9,20,.55);font-family:'Outfit',sans-serif;font-size:1rem;font-weight:600;text-decoration:none;cursor:pointer;box-shadow:0 0 18px rgba(229,9,20,.2);transition:all .3s;min-height:48px;justify-content:center}
+.btn-netflix:hover{background:rgba(229,9,20,.45);transform:scale(1.03);box-shadow:0 0 28px rgba(229,9,20,.5);color:#fff}
+.btn-ghost{display:inline-flex;align-items:center;gap:.6rem;background:rgba(255,255,255,.07);color:#fff;padding:.9rem 1.9rem;border-radius:.65rem;border:1px solid rgba(255,255,255,.22);font-family:'Outfit',sans-serif;font-size:1rem;font-weight:600;text-decoration:none;cursor:pointer;transition:all .3s;min-height:48px;justify-content:center}
+.btn-ghost:hover{border-color:rgba(229,9,20,.55);color:#fff}
+.btn-sm{padding:.55rem 1.2rem;font-size:.9rem;min-height:40px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.6rem}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.6rem}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.4rem}
+.card-pad{padding:2.2rem 1.8rem}
+.device-icon{font-size:2.4rem;color:var(--primary);margin-bottom:1.1rem;text-shadow:0 0 20px rgba(229,9,20,.4)}
+.card-pad h3{font-size:1.35rem;margin-bottom:.5rem}
+.card-pad p{color:var(--text-muted);font-size:.96rem}
+.install-steps{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.08);border-radius:.75rem;padding:1.3rem;margin-top:1.3rem}
+.install-steps h4{color:#ff4d57;font-size:1rem;margin-bottom:.7rem}
+.install-steps ol{padding-left:1.2rem;color:#d4d4d4;font-size:.92rem}
+.install-steps li{margin-bottom:.4rem}
+.step-number{width:52px;height:52px;margin:0 auto 1.2rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:700;color:#fff;background:rgba(229,9,20,.2);border:1px solid rgba(229,9,20,.5);box-shadow:0 0 20px rgba(229,9,20,.25)}
+.center{text-align:center}
+.tag{display:inline-block;padding:.25rem .7rem;border-radius:999px;background:rgba(229,9,20,.15);border:1px solid rgba(229,9,20,.35);color:#ff8087;font-size:.78rem;font-weight:600;margin-bottom:.8rem}
+.check-list{list-style:none;margin-top:1rem}
+.check-list li{padding:.45rem 0;color:#d4d4d4;font-size:.95rem;display:flex;gap:.6rem;align-items:flex-start}
+.check-list i{color:var(--primary);margin-top:.25rem}
+.faq-search{max-width:640px;margin:0 auto 2rem;display:flex;gap:.6rem}
+.faq-search input{flex:1;min-height:48px;padding:.8rem 1rem;border-radius:.65rem;border:1px solid rgba(255,255,255,.18);background:rgba(18,18,18,.7);color:#fff;font-size:1rem;outline:none;font-family:'Inter',sans-serif}
+.faq-search input:focus{border-color:var(--primary)}
+.faq-list{max-width:850px;margin:0 auto;display:flex;flex-direction:column;gap:1rem}
+.faq-item{overflow:hidden}
+.faq-item:hover{transform:none}
+.faq-question{width:100%;min-height:52px;padding:1.2rem 1.5rem;background:transparent;color:#fff;border:none;text-align:left;font-family:'Outfit',sans-serif;font-size:1.08rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.faq-question:hover{color:#ff4d57}
+.faq-question i{color:var(--primary);transition:transform .3s;flex-shrink:0}
+.faq-item.open .faq-question i{transform:rotate(180deg)}
+.faq-answer{max-height:0;overflow:hidden;transition:max-height .35s,padding .35s;padding:0 1.5rem;color:var(--text-muted);font-size:.97rem}
+.faq-item.open .faq-answer{max-height:300px;padding:0 1.5rem 1.3rem}
+.tut-tabs{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:2rem}
+#ajuda-tutoriais,#ajuda-faq,#ajuda-suporte{scroll-margin-top:150px}
+.tut-panel{display:none}.tut-panel.active{display:block}
+.final-cta{text-align:center;background:radial-gradient(circle at 50% 50%,rgba(229,9,20,.22) 0%,#000 70%);border-radius:1rem}
+.final-cta-box{padding:3.5rem 2rem;max-width:850px;margin:3rem auto 0}
+.final-cta h2{font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:1rem}
+.final-cta p{color:var(--text-muted);font-size:1.1rem;margin-bottom:2rem}
+.footer{background:#050505;border-top:1px solid rgba(255,255,255,.08);padding:3.5rem 1.5rem 2.5rem;text-align:center}
+.footer-brand{font-family:'Outfit',sans-serif;font-size:2rem;font-weight:800;margin-bottom:.75rem}
+.footer-brand span{color:var(--primary)}
+.footer-links{display:flex;justify-content:center;gap:1.4rem;flex-wrap:wrap;margin:1.5rem 0}
+.footer-links a,.footer-links button{color:var(--text-muted);text-decoration:none;font-size:.95rem;background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;min-height:36px;padding:.4rem .2rem}
+.footer-links a:hover,.footer-links button:hover{color:var(--primary)}
+.footer-copy{color:#666;font-size:.85rem;max-width:700px;margin:1.5rem auto 0}
+.stars{color:#ffb400;letter-spacing:.2rem;margin-bottom:1rem}
+.legal h3{margin:1.8rem 0 .6rem;font-size:1.2rem}
+.legal p,.legal li{color:var(--text-muted);font-size:.97rem}
+.legal ul{padding-left:1.3rem}
+select.device-select{width:100%;min-height:48px;padding:.8rem 1rem;border-radius:.65rem;border:1px solid rgba(255,255,255,.18);background:#121212;color:#fff;font-size:1rem;font-family:'Inter',sans-serif;outline:none}
+select.device-select:focus{border-color:var(--primary)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.reveal.visible{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.page{animation:none}#cursor-trail{display:none}}
+@media (max-width:768px){.nav-cta{font-size:.78rem;padding:.5rem .8rem}.nav-brand{font-size:1.15rem}section{padding-top:4.5rem}.page-head{padding-top:8.5rem}.pagebar{top:61px}.faq-search{flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="preloader"><div class="preloader-logo">FAST<span>PLAYER</span></div><div class="preloader-bar"></div></div>
+<canvas id="cursor-trail"></canvas>
+
+<nav class="navbar">
+  <a href="#inicio" class="nav-brand">FAST<span>PLAYER</span></a>
+  <a class="btn-netflix btn-sm nav-cta" href="https://wa.me/5511953390946?text=VI%20O%20ANUNCIO%20DA%20FASTPLAYER%20QUERO%20UM%20TESTE%20GRATIS" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i><span>Testar 24h Grátis</span></a>
+</nav>
+
+<div class="pagebar"><div class="pagebar-inner" id="pagebar">
+  <a class="page-btn active" href="#inicio" data-page="inicio"><i class="fa-solid fa-house"></i>Início</a>
+  <a class="page-btn" href="#download" data-page="download"><i class="fa-solid fa-download"></i>Download</a>
+  <a class="page-btn" href="#ajuda" data-page="ajuda"><i class="fa-solid fa-life-ring"></i>Ajuda</a>
+  <a class="page-btn" href="#planos" data-page="planos"><i class="fa-solid fa-crown"></i>Planos</a>
+  <a class="page-btn" href="#dispositivos" data-page="dispositivos"><i class="fa-solid fa-tv"></i>Dispositivos</a>
+  <a class="page-btn" href="#novidades" data-page="novidades"><i class="fa-solid fa-bolt"></i>Novidades</a>
+  <a class="page-btn" href="#depoimentos" data-page="depoimentos"><i class="fa-solid fa-star"></i>Depoimentos</a>
+  <a class="page-btn" href="#contato" data-page="contato"><i class="fa-solid fa-headset"></i>Contato</a>
+  <a class="page-btn" href="#instagram" data-page="instagram"><i class="fa-brands fa-instagram"></i>Instagram</a>
+  <a class="page-btn" href="#termos" data-page="termos"><i class="fa-solid fa-file-lines"></i>Termos</a>
+</div></div>
+
+<main>
+<!-- ============ INÍCIO ============ -->
+<div class="page active" id="page-inicio">
+<section>
+  <div class="container">
+    <div class="page-head reveal">
+      <div class="hero-badge"><i class="fa-solid fa-bolt"></i> Interface de luxo &amp; ultra rápida</div>
+      <h1>Todas as páginas do <span>FastPlayer</span> em um só lugar</h1>
+      <p>O player de mídia mais rápido e leve para Android TV, Fire Stick, TV Box e PC. Baixe, aprenda a instalar e teste grátis por 24 horas.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem">
+        <a class="btn-netflix" href="#download"><i class="fa-solid fa-download"></i> Ir para Download</a>
+        <a class="btn-ghost" href="#ajuda"><i class="fa-solid fa-life-ring"></i> Central de Ajuda</a>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-solid fa-download"></i></div><h3>Download</h3><p>Baixe o app para o seu aparelho com o passo a passo de cada plataforma.</p><br><a class="btn-netflix btn-sm" href="#download">Acessar</a></div>
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-solid fa-life-ring"></i></div><h3>Ajuda</h3><p>Tutoriais de instalação, perguntas frequentes e soluções para os problemas mais comuns — tudo em um lugar só.</p><br><a class="btn-netflix btn-sm" href="#ajuda">Abrir ajuda</a></div>
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-solid fa-tv"></i></div><h3>Dispositivos</h3><p>Veja se o seu aparelho é compatível e qual tem o melhor desempenho.</p><br><a class="btn-netflix btn-sm" href="#dispositivos">Verificar</a></div>
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-solid fa-crown"></i></div><h3>Planos</h3><p>Conheça o teste grátis de 24h e como continuar usando o player depois dele.</p><br><a class="btn-netflix btn-sm" href="#planos">Conhecer</a></div>
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-solid fa-headset"></i></div><h3>Suporte 24h</h3><p>Atendimento todos os dias, inclusive fins de semana e feriados.</p><br><a class="btn-netflix btn-sm" href="#contato">Falar com suporte</a></div>
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-brands fa-instagram"></i></div><h3>Instagram</h3><p>Novidades do app, dicas rápidas e bastidores da FastPlayer na rede social.</p><br><a class="btn-netflix btn-sm" href="#instagram">Ver página</a></div>
+    </div>
+    <div class="final-cta"><div class="glass-card final-cta-box reveal"><h2>Pronto para experimentar?</h2><p>Baixe o FastPlayer agora e tenha 24 horas grátis para testar todos os recursos do player.</p><a class="btn-netflix" href="https://wa.me/5511953390946?text=VI%20O%20ANUNCIO%20DA%20FASTPLAYER%20QUERO%20UM%20TESTE%20GRATIS" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Começar grátis agora</a></div></div>
+  </div>
+</section>
+</div>
+
+<!-- ============ DOWNLOAD ============ -->
+<div class="page" id="page-download">
+<section>
+  <div class="container">
+    <div class="page-head reveal"><div class="hero-badge"><i class="fa-solid fa-download"></i> Download</div>
+      <h1>Baixe o <span>FastPlayer</span> no seu aparelho</h1>
+      <p>Escolha sua plataforma e siga a instalação. O download é feito pelo site oficial fastplayer.shop — o app ainda não está na Google Play.</p></div>
+    <div class="grid-2">
+      <div class="glass-card card-pad reveal"><div class="device-icon"><i class="fa-brands fa-android"></i></div><h3>Android TV / Google TV</h3><p>Smart TVs com Android TV ou Google TV (TCL, Philips e outras) e TV Box Android.</p>
+        <div class="install-steps"><h4>Como instalar</h4><ol><li>Acesse fastplayer.shop pelo navegador da TV ou baixe pelo celular e transfira</li><li>Toque em “Download Android TV”</li><li>Permita a instalação quando o sistema pedir</li><li>Abra o FastPlayer e ative seu teste de 24h</li></ol></div>
+        <br><a class="btn-netflix btn-sm" href="https://fastplayer.shop" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> Baixar para Android TV</a></div>
+      <div class="glass-card card-pad reveal"><div class="device-icon"><i class="fa-solid fa-fire"></i></div><h3>Fire Stick / Fire TV</h3><p>Amazon Fire TV Stick, Fire TV Stick 4K e Fire TV.</p>
+        <div class="install-steps"><h4>Como instalar</h4><ol><li>Na tela inicial, vá em “Buscar”</li><li>Use o app Downloader ou o navegador para abrir fastplayer.shop</li><li>Toque em “Download Fire Stick” e instale</li><li>Abra o FastPlayer e ative seu teste de 24h</li></ol></div>
+        <br><a class="btn-netflix btn-sm" href="https://fastplayer.shop" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> Baixar para Fire Stick</a></div>
+      <div class="glass-card card-pad reveal"><div class="device-icon"><i class="fa-solid fa-box"></i></div><h3>TV Box</h3><p>TV Box com sistema Android compatível. Modelos muito básicos podem ter desempenho limitado.</p>
+        <div class="install-steps"><h4>Como instalar</h4><ol><li>Abra o navegador da TV Box e acesse fastplayer.shop</li><li>Toque em “Download TV Box”</li><li>Instale o arquivo baixado</li><li>Abra o FastPlayer e ative seu teste de 24h</li></ol></div>
+        <br><a class="btn-netflix btn-sm" href="https://fastplayer.shop" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> Baixar para TV Box</a></div>
+      <div class="glass-card card-pad reveal"><div class="device-icon"><i class="fa-solid fa-desktop"></i></div><h3>PC (Windows)</h3><p>Computadores e notebooks com Windows.</p>
+        <div class="install-steps"><h4>Como instalar</h4><ol><li>Visite fastplayer.shop no seu navegador</li><li>Clique em “Download para PC”</li><li>Abra o arquivo .exe baixado</li><li>Siga as instruções e inicie o FastPlayer</li></ol></div>
+        <br><a class="btn-netflix btn-sm" href="https://fastplayer.shop" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> Baixar para PC</a></div>
+    </div>
+    <div class="section-header reveal"><h2>Antes de instalar</h2><p>Três cuidados rápidos que evitam a maioria dos problemas.</p></div>
+    <div class="grid-3">
+      <div class="glass-card card-pad reveal center"><div class="step-number">1</div><h3>Internet estável</h3><p>Use Wi-Fi de boa qualidade ou, melhor ainda, cabo de rede para mais estabilidade.</p></div>
+      <div class="glass-card card-pad reveal center"><div class="step-number">2</div><h3>Sistema atualizado</h3><p>Mantenha o sistema do aparelho atualizado e use sempre a versão oficial do app.</p></div>
+      <div class="glass-card card-pad reveal center"><div class="step-number">3</div><h3>Só canais oficiais</h3><p>Baixe apenas pelo fastplayer.shop. Nunca compartilhe sua senha ou dados de pagamento com terceiros.</p></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ============ PLANOS ============ -->
+<div class="page" id="page-planos">
+<section>
+  <div class="container">
+    <div class="page-head reveal"><div class="hero-badge"><i class="fa-solid fa-crown"></i> Planos do app</div>
+      <h1>Teste <span>24h grátis</span>, sem compromisso</h1>
+      <p>Esta página é sobre o aplicativo FastPlayer. Experimente todos os recursos do player por 24 horas e só depois decida continuar.</p></div>
+    <div class="grid-2">
+      <div class="glass-card card-pad reveal"><span class="tag">COMECE AGORA</span><h3>Teste grátis — 24 horas</h3><p>Para novos usuários testarem o player completo, sem pagar nada pelo período de teste.</p>
+        <ul class="check-list"><li><i class="fa-solid fa-check"></i> Todos os recursos do player liberados</li><li><i class="fa-solid fa-check"></i> Android TV, Fire Stick, TV Box e PC</li><li><i class="fa-solid fa-check"></i> Suporte durante o teste</li><li><i class="fa-solid fa-check"></i> Cancele quando quiser, sem cobrança se cancelar dentro do teste</li></ul>
+        <br><a class="btn-netflix" href="https://wa.me/5511953390946?text=VI%20O%20ANUNCIO%20DA%20FASTPLAYER%20QUERO%20UM%20TESTE%20GRATIS" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Pedir meu teste</a></div>
+      <div class="glass-card card-pad reveal"><span class="tag">DEPOIS DO TESTE</span><h3>Assinatura do FastPlayer</h3><p>Gostou do teste? Continue usando o player com a assinatura do aplicativo. Os valores e condições atuais são confirmados pela equipe no atendimento, antes de qualquer pagamento.</p>
+        <ul class="check-list"><li><i class="fa-solid fa-check"></i> Pagamento via Pix pelos canais oficiais</li><li><i class="fa-solid fa-check"></i> Sem fidelidade: planos pré-pagos</li><li><i class="fa-solid fa-check"></i> Envie o comprovante pelo canal oficial para agilizar a ativação</li><li><i class="fa-solid fa-check"></i> Confira sempre o destinatário antes de confirmar o Pix</li></ul>
+        <br><a class="btn-ghost" href="https://wa.me/5511953390946?text=QUERO%20SABER%20OS%20VALORES%20DA%20ASSINATURA%20DO%20APP%20FASTPLAYER" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Consultar valores no WhatsApp</a></div>
+    </div>
+    <div class="section-header reveal"><h2>Como funciona</h2><p>Em 3 passos, igual à longpage oficial.</p></div>
+    <div class="grid-3">
+      <div class="glass-card card-pad reveal center"><div class="step-number">1</div><h3>Download</h3><p>Baixe o aplicativo pelo site fastplayer.shop.</p></div>
+      <div class="glass-card card-pad reveal center"><div class="step-number">2</div><h3>Instalação</h3><p>Siga o passo a passo rápido do seu aparelho.</p></div>
+      <div class="glass-card card-pad reveal center"><div class="step-number">3</div><h3>Comece a assistir</h3><p>Ative as 24h grátis e organize suas fontes com interface premium.</p></div>
+    </div>
+    <div class="glass-card card-pad reveal" style="max-width:850px;margin:2.5rem auto 0"><h3><i class="fa-solid fa-circle-info" style="color:var(--primary)"></i> Importante</h3><p>O FastPlayer é apenas um player de mídia — não vendemos canais, filmes ou séries. Cada usuário adiciona as suas próprias fontes de conteúdo e é responsável por elas.</p></div>
+  </div>
+</section>
+</div>
+
+<!-- ============ AJUDA (tutoriais + FAQ + suporte, tudo em um lugar só) ============ -->
+<div class="page" id="page-ajuda">
+<section>
+  <div class="container">
+    <div class="page-head reveal"><div class="hero-badge"><i class="fa-solid fa-life-ring"></i> Central de ajuda</div>
+      <h1>Ajuda: <span>tudo em um lugar só</span></h1>
+      <p>Tutoriais passo a passo, perguntas frequentes e suporte 24 horas — sem trocar de página. Use o menu abaixo para ir direto ao que você precisa.</p></div>
+    <div class="tut-tabs reveal">
+      <button class="page-btn" type="button" data-scroll="ajuda-tutoriais"><i class="fa-solid fa-graduation-cap"></i> Tutoriais</button>
+      <button class="page-btn" type="button" data-scroll="ajuda-faq"><i class="fa-solid fa-circle-question"></i> Perguntas frequentes</button>
+      <button class="page-btn" type="button" data-scroll="ajuda-suporte"><i class="fa-solid fa-headset"></i> Suporte 24h</button>
+    </div>
+    <div class="section-header reveal" id="ajuda-tutoriais" style="margin-top:0"><h2>Tutoriais passo a passo</h2><p>Guias para instalar, adicionar sua lista, configurar e usar o controle sem complicação. Não precisa de técnico em casa: a orientação é remota.</p></div>
+<div class="tut-tabs">
+      <button class="page-btn active" data-tut="instalar">Instalar</button>
+      <button class="page-btn" data-tut="lista">Adicionar sua lista</button>
+      <button class="page-btn" data-tut="configurar">Configurar</button>
+      <button class="page-btn" data-tut="controle">Usar o controle</button>
+      <button class="page-btn" data-tut="problemas">Resolver problemas</button>
+    </div>
+    <div class="tut-panel active" id="tut-instalar"><div class="grid-2">
+      <div class="glass-card card-pad"><h3>Instalando na TV / TV Box</h3><div class="install-steps"><h4>Passo a passo</h4><ol><li>Baixe o app pela página de Download deste site</li><li>Permita a instalação quando o Android pedir</li><li>Abra o FastPlayer pela tela de aplicativos</li><li>Se travar em alguma etapa, chame o suporte com um print da tela</li></ol></div></div>
+      <div class="glass-card card-pad"><h3>Instalando no Fire Stick e no PC</h3><div class="install-steps"><h4>Passo a passo</h4><ol><li>No Fire Stick, abra fastplayer.shop pelo Downloader ou navegador</li><li>No PC, baixe e execute o arquivo .exe</li><li>Conclua a instalação seguindo as telas</li><li>A instalação normal não apaga seus outros aplicativos</li></ol></div></div>
+    </div></div>
+    <div class="tut-panel" id="tut-lista"><div class="glass-card card-pad" style="max-width:850px;margin:0 auto"><h3>Adicionar suas próprias fontes</h3><p>O FastPlayer é um player de mídia: cada usuário adiciona as suas próprias fontes e credenciais de acesso. Depois de instalado:</p><div class="install-steps"><h4>Passo a passo</h4><ol><li>Abra o FastPlayer e entre em Ajustes / Minhas listas</li><li>Toque em “Adicionar lista”</li><li>Insira os dados de acesso nos campos indicados</li><li>Salve e volte para Início, TV, Filmes ou Séries</li><li>Se aparecer erro de login, confira os dados digitados e tente de novo</li></ol></div></div></div>
+    <div class="tut-panel" id="tut-configurar"><div class="grid-3">
+      <div class="glass-card card-pad"><h3>Qualidade e reprodução</h3><p>A qualidade da imagem depende da sua internet e da fonte. Se travar, feche e reabra o app, aproxime-se do roteador ou use cabo de rede.</p></div>
+      <div class="glass-card card-pad"><h3>Limpar o cache</h3><p>No Android: Configurações → Aplicativos → FastPlayer → Armazenamento → Limpar cache. Evite “Limpar dados” sem orientação do suporte.</p></div>
+      <div class="glass-card card-pad"><h3>Manter atualizado</h3><p>Use sempre a versão mais recente e oficial do app, baixada pelo fastplayer.shop, para receber correções e melhorias.</p></div>
+    </div></div>
+    <div class="tut-panel" id="tut-controle"><div class="glass-card card-pad" style="max-width:850px;margin:0 auto"><h3>Navegando com o controle da TV</h3><p>Não precisa de controle especial: em aparelhos compatíveis, o controle convencional da TV ou da TV Box funciona normalmente.</p><ul class="check-list"><li><i class="fa-solid fa-check"></i> Setas: navegar entre Início, TV, Filmes, Séries, Jogos, Buscar e Ajustes</li><li><i class="fa-solid fa-check"></i> OK: abrir o conteúdo selecionado</li><li><i class="fa-solid fa-check"></i> Voltar: retornar à tela anterior ou fechar o player</li><li><i class="fa-solid fa-check"></i> Use Buscar para encontrar títulos pelo nome e Favoritos para guardar o que você mais assiste</li></ul></div></div>
+    <div class="tut-panel" id="tut-problemas"><div class="grid-2">
+      <div class="glass-card card-pad"><h3>App não abre ou tela preta</h3><p>Reinicie o aparelho, confira a internet e verifique se o app está atualizado. Persistindo, envie um print e o modelo do aparelho para o suporte.</p></div>
+      <div class="glass-card card-pad"><h3>Sem som</h3><p>Confira o volume do aparelho, a saída de áudio e a faixa de áudio selecionada no player. Se continuar, informe ao suporte qual conteúdo foi afetado.</p></div>
+      <div class="glass-card card-pad"><h3>Lista não carrega</h3><p>Pode ser instabilidade da internet ou problema de autenticação. Confira seus dados de acesso e a conexão; o suporte pode verificar com você.</p></div>
+      <div class="glass-card card-pad"><h3>Travamentos</h3><p>Reinicie o app e o roteador, prefira cabo de rede e feche outros apps pesados. O desempenho também varia conforme o hardware do aparelho.</p></div>
+    </div></div>
+    <div class="section-header reveal" id="ajuda-faq"><h2>Perguntas frequentes</h2><p>Busque sua dúvida ou navegue pelas respostas. Não achou? O suporte atende 24 horas, todos os dias.</p></div>
+    <div class="faq-search"><input type="search" id="faqSearch" placeholder="Buscar uma dúvida… ex.: Fire Stick, Pix, travando" aria-label="Buscar no FAQ"><button class="btn-netflix btn-sm" id="faqClear" type="button">Limpar</button></div>
+    <p id="faqEmpty" style="display:none;text-align:center;color:var(--text-muted);margin-bottom:1.5rem">Nenhuma resposta encontrada para essa busca. Fale com o suporte 24h na página de Contato.</p>
+    <div class="faq-list" id="faqList"></div>
+    <div class="final-cta" id="ajuda-suporte"><div class="glass-card final-cta-box reveal"><h2>Não resolveu por aqui?</h2><p>Chame o suporte 24 horas — todos os dias, inclusive fins de semana e feriados. Envie um print do erro para agilizar a solução.</p><div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap"><a class="btn-netflix" href="https://wa.me/5511953390946?text=OLA%20PRECISO%20DE%20AJUDA%20COM%20O%20FASTPLAYER" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Falar com o suporte</a><a class="btn-ghost" href="#contato"><i class="fa-solid fa-headset"></i> Página de contato</a></div></div></div>
+  </div>
+</section>
+</div>
+
+<!-- ============ DISPOSITIVOS ============ -->
+<div class="page" id="page-dispositivos">
+<section>
+  <div class="container">
+    <div class="page-head reveal"><div class="hero-badge"><i class="fa-solid fa-tv"></i> Compatibilidade</div>
+      <h1>Funciona no <span>seu aparelho?</span></h1>
+      <p>Selecione seu dispositivo e veja a resposta na hora. Na dúvida, informe marca e modelo ao suporte para confirmarmos.</p></div>
+    <div class="glass-card card-pad reveal" style="max-width:640px;margin:0 auto 2.5rem">
+      <label for="deviceSelect" style="font-family:'Outfit',sans-serif;font-weight:600;display:block;margin-bottom:.7rem">Qual é o seu aparelho?</label>
+      <select class="device-select" id="deviceSelect">
+        <option value="">— Selecione —</option>
+        <option value="androidtv">Smart TV com Android TV / Google TV</option>
+        <option value="tvbox">TV Box Android</option>
+        <option value="fire">Fire TV Stick</option>
+        <option value="pc">PC / Notebook Windows</option>
+        <option value="celular">Celular ou tablet Android</option>
+        <option value="samsung">Smart TV Samsung (Tizen)</option>
+        <option value="lg">Smart TV LG (webOS)</option>
+        <option value="antiga">TV antiga (sem ser Smart)</option>
+        <option value="outros">iPhone, Roku, Apple TV ou console</option>
+      </select>
+      <p id="deviceResult" style="margin-top:1.1rem;color:#d4d4d4"></p>
+    </div>
+    <div class="grid-3">
+      <div class="glass-card card-pad reveal"><div class="device-icon"><i class="fa-brands fa-android"></i></div><h3>Android TV</h3><p>Suporte confirmado para TVs e aparelhos com Android TV / Google TV compatíveis.</p></div>
+      <div class="glass-card card-pad reveal"><div class="device-icon"><i class="fa-solid fa-fire"></i></div><h3>Fire Stick</h3><p>Suporte para Fire TV Stick e Fire TV, com instalação pelo site oficial.</p></div>
+      <div class="glass-card card-pad reveal"><div class="device-icon"><i class="fa-solid fa-desktop"></i></div><h3>PC Windows</h3><p>Versão para computadores e notebooks com Windows, com instalador .exe.</p></div>
+      <div class="glass-card card-pad reveal"><div class="device-icon"><i class="fa-solid fa-mobile-screen"></i></div><h3>Celular Android</h3><p>Celulares e tablets Android compatíveis também podem usar o aplicativo.</p></div>
+      <div class="glass-card card-pad reveal"><div class="device-icon"><i class="fa-solid fa-tv"></i></div><h3>TV antiga</h3><p>Sem problemas: ligue uma TV Box ou Fire Stick compatível e sua TV ganha o FastPlayer.</p></div>
+      <div class="glass-card card-pad reveal"><div class="device-icon"><i class="fa-solid fa-gauge-high"></i></div><h3>Melhor desempenho</h3><p>Aparelhos com boa memória, sistema atualizado e internet estável entregam a melhor experiência. TV Box muito básica pode limitar.</p></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ============ NOVIDADES ============ -->
+<div class="page" id="page-novidades">
+<section>
+  <div class="container">
+    <div class="page-head reveal"><div class="hero-badge"><i class="fa-solid fa-bolt"></i> Novidades</div>
+      <h1>O que há de <span>novo</span> no FastPlayer</h1>
+      <p>Acompanhe as frentes de melhoria do aplicativo e do site.</p></div>
+    <div class="grid-3">
+      <div class="glass-card card-pad reveal"><span class="tag">SITE</span><h3>Novas páginas no ar</h3><p>Download, Planos, Dispositivos, Novidades, Depoimentos, Contato, Instagram e Termos — e a Ajuda reunindo tutoriais, perguntas frequentes e suporte em um lugar só, tudo no mesmo visual da longpage oficial, com link direto para cada página.</p></div>
+      <div class="glass-card card-pad reveal"><span class="tag">APP</span><h3>Guia de Jogos</h3><p>A seção de Jogos do app reúne Todos, Calendário e Classificação para você acompanhar as partidas do dia direto da TV.</p></div>
+      <div class="glass-card card-pad reveal"><span class="tag">APP</span><h3>Interface cada vez mais rápida</h3><p>Trabalho contínuo em fluidez de navegação entre Início, TV, Filmes, Séries e Minha lista, com temas visuais no app.</p></div>
+      <div class="glass-card card-pad reveal"><span class="tag">SUPORTE</span><h3>Atendimento 24 horas</h3><p>Suporte todos os dias, inclusive fins de semana e feriados, com orientação remota de instalação e configuração.</p></div>
+      <div class="glass-card card-pad reveal"><span class="tag">CONTEÚDO DO USUÁRIO</span><h3>Suas listas, do seu jeito</h3><p>Organize suas próprias fontes por categorias — canais, filmes e séries — com busca e favoritos dentro do player.</p></div>
+      <div class="glass-card card-pad reveal"><span class="tag">FIQUE POR DENTRO</span><h3>Receba as próximas novidades</h3><p>Chame no WhatsApp oficial para saber das próximas atualizações do aplicativo em primeira mão.</p><br><a class="btn-netflix btn-sm" href="https://wa.me/5511953390946?text=QUERO%20RECEBER%20AS%20NOVIDADES%20DO%20FASTPLAYER" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Avisem-me</a></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ============ DEPOIMENTOS ============ -->
+<div class="page" id="page-depoimentos">
+<section>
+  <div class="container">
+    <div class="page-head reveal"><div class="hero-badge"><i class="fa-solid fa-star"></i> Depoimentos</div>
+      <h1>Quem usa, <span>recomenda</span></h1>
+      <p>O que os usuários mais destacam no FastPlayer: velocidade, facilidade de instalação e suporte que responde.</p></div>
+    <div class="grid-3">
+      <div class="glass-card card-pad reveal"><div class="stars">★★★★★</div><p style="color:#e5e5e5">“Instalei no Fire Stick em poucos minutos seguindo o passo a passo. O app é muito leve e abre rapidinho.”</p><p style="margin-top:1rem"><strong>Usuário de Fire Stick</strong><br><span style="color:var(--text-muted);font-size:.9rem">Instalação guiada pelo site</span></p></div>
+      <div class="glass-card card-pad reveal"><div class="stars">★★★★★</div><p style="color:#e5e5e5">“O teste de 24h foi o que me convenceu: deu pra testar tudo no meu ritmo, sem pagar nada antes.”</p><p style="margin-top:1rem"><strong>Usuário de Android TV</strong><br><span style="color:var(--text-muted);font-size:.9rem">Teste grátis de 24 horas</span></p></div>
+      <div class="glass-card card-pad reveal"><div class="stars">★★★★★</div><p style="color:#e5e5e5">“Travei numa configuração de madrugada e o suporte me ajudou na hora. Atendimento 24h de verdade.”</p><p style="margin-top:1rem"><strong>Usuário de TV Box</strong><br><span style="color:var(--text-muted);font-size:.9rem">Suporte 24 horas</span></p></div>
+    </div>
+    <div class="final-cta"><div class="glass-card final-cta-box reveal"><h2>Quer deixar sua avaliação?</h2><p>Conte sua experiência pelo atendimento oficial — sua opinião ajuda a melhorar o FastPlayer.</p><a class="btn-netflix" href="https://wa.me/5511953390946?text=QUERO%20DEIXAR%20MINHA%20AVALIACAO%20DO%20FASTPLAYER" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Enviar minha avaliação</a></div></div>
+  </div>
+</section>
+</div>
+
+<!-- ============ CONTATO ============ -->
+<div class="page" id="page-contato">
+<section>
+  <div class="container">
+    <div class="page-head reveal"><div class="hero-badge"><i class="fa-solid fa-headset"></i> Contato e suporte</div>
+      <h1>Fale com a <span>FastPlayer</span></h1>
+      <p>Atendimento 24 horas por dia, todos os dias — inclusive fins de semana e feriados. Envie um print do erro: isso agiliza muito a solução.</p></div>
+    <div class="grid-3">
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-brands fa-whatsapp"></i></div><h3>WhatsApp oficial</h3><p>O canal mais rápido para teste grátis, instalação e suporte.</p><br><a class="btn-netflix btn-sm" href="https://wa.me/5511953390946?text=OLA%20PRECISO%20DE%20AJUDA%20COM%20O%20FASTPLAYER" target="_blank" rel="noopener">Chamar no WhatsApp</a></div>
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-solid fa-globe"></i></div><h3>Site oficial</h3><p>Downloads, novidades e informações sempre atualizadas.</p><br><a class="btn-netflix btn-sm" href="https://fastplayer.shop" target="_blank" rel="noopener">fastplayer.shop</a></div>
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-brands fa-instagram"></i></div><h3>Instagram</h3><p>Novidades do app, dicas e bastidores na página do Instagram da FastPlayer.</p><br><a class="btn-ghost btn-sm" href="#instagram">Abrir página do Instagram</a></div>
+    </div>
+    <div class="grid-2" style="margin-top:1.6rem">
+      <div class="glass-card card-pad reveal"><h3><i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> Onde estamos</h3><p>Região do Centro de Suzano, São Paulo — com atendimento também 100% online para todo o Brasil.</p></div>
+      <div class="glass-card card-pad reveal"><h3><i class="fa-solid fa-clock" style="color:var(--primary)"></i> Horários</h3><p>24 horas por dia, 7 dias por semana. O tempo de resposta pode variar conforme a demanda, e casos mais complexos são encaminhados para análise técnica detalhada.</p></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ============ INSTAGRAM ============ -->
+<div class="page" id="page-instagram">
+<section>
+  <div class="container">
+    <div class="page-head reveal"><div class="hero-badge"><i class="fa-brands fa-instagram"></i> Instagram</div>
+      <h1>FastPlayer no <span>Instagram</span></h1>
+      <p>Acompanhe a FastPlayer na rede social: novidades do aplicativo, dicas rápidas de instalação e configuração, e os bastidores do suporte 24h.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem">
+        <a class="btn-netflix" href="https://wa.me/5511953390946?text=QUERO%20O%20INSTAGRAM%20OFICIAL%20DA%20FASTPLAYER" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Pedir o perfil oficial</a>
+        <a class="btn-ghost" href="https://fastplayer.shop" target="_blank" rel="noopener"><i class="fa-solid fa-globe"></i> Confirmar no site oficial</a>
+      </div>
+      <p style="margin-top:1.2rem;font-size:.92rem">Para não cair em perfil falso: confirme o endereço oficial do Instagram pelo site fastplayer.shop ou pelo WhatsApp oficial antes de seguir qualquer conta.</p></div>
+    <div class="section-header reveal"><h2>O que você encontra por lá</h2><p>O perfil oficial reúne o conteúdo rápido da FastPlayer, no mesmo ritmo das novidades do app.</p></div>
+    <div class="grid-3">
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-solid fa-bolt"></i></div><h3>Novidades do app</h3><p>Atualizações, melhorias de interface e novas funções do FastPlayer anunciadas em primeira mão.</p></div>
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-solid fa-graduation-cap"></i></div><h3>Dicas rápidas</h3><p>Vídeos curtos e posts com o passo a passo de instalação, configuração e uso do controle na TV.</p></div>
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-solid fa-tv"></i></div><h3>Aparelhos e setups</h3><p>FastPlayer rodando em Android TV, Fire Stick, TV Box e PC — ideias para montar o seu setup.</p></div>
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-solid fa-futbol"></i></div><h3>Hora do Jogo</h3><p>Lembretes dos jogos do dia e da seção de esportes do app para você não perder nenhuma partida.</p></div>
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-solid fa-star"></i></div><h3>Depoimentos</h3><p>O que quem já usa o FastPlayer conta sobre velocidade, instalação e suporte.</p><br><a class="btn-ghost btn-sm" href="#depoimentos">Ver depoimentos</a></div>
+      <div class="glass-card card-pad reveal center"><div class="device-icon"><i class="fa-solid fa-gift"></i></div><h3>Teste grátis 24h</h3><p>Os posts do perfil sempre lembram: novo usuário testa o player completo por 24 horas, sem pagar nada.</p><br><a class="btn-netflix btn-sm" href="https://wa.me/5511953390946?text=VI%20O%20ANUNCIO%20DA%20FASTPLAYER%20QUERO%20UM%20TESTE%20GRATIS" target="_blank" rel="noopener">Pedir meu teste</a></div>
+    </div>
+    <div class="final-cta"><div class="glass-card final-cta-box reveal"><h2>Siga e fique por dentro</h2><p>Peça o perfil oficial no WhatsApp ou confirme pelo site — e acompanhe cada novidade do FastPlayer assim que sair.</p><a class="btn-netflix" href="https://wa.me/5511953390946?text=QUERO%20O%20INSTAGRAM%20OFICIAL%20DA%20FASTPLAYER" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> Quero o Instagram oficial</a></div></div>
+  </div>
+</section>
+</div>
+
+<!-- ============ TERMOS ============ -->
+<div class="page" id="page-termos">
+<section>
+  <div class="container">
+    <div class="page-head reveal"><div class="hero-badge"><i class="fa-solid fa-file-lines"></i> Termos e privacidade</div>
+      <h1>Termos de uso e <span>privacidade</span></h1>
+      <p>Resumo claro das regras do aplicativo FastPlayer. Em caso de dúvida, fale com o atendimento oficial.</p></div>
+    <div class="glass-card card-pad legal reveal" style="max-width:900px;margin:0 auto">
+      <h3>1. O que é o FastPlayer</h3>
+      <p>O FastPlayer é um player de mídia (aplicativo reprodutor). Não vendemos canais, filmes ou séries: cada usuário adiciona e é responsável pelas suas próprias fontes de conteúdo e credenciais de acesso.</p>
+      <h3>2. Teste grátis</h3>
+      <p>Novos usuários têm direito a 24 horas grátis para testar os recursos do player. Nenhuma cobrança é feita se o cancelamento ocorrer dentro do período de teste.</p>
+      <h3>3. Pagamentos</h3>
+      <p>A forma de pagamento confirmada é o Pix, sempre pelos canais oficiais da FastPlayer. Confira o destinatário antes de confirmar e envie o comprovante pelo canal oficial. Nunca compartilhe senha ou dados de pagamento com terceiros.</p>
+      <h3>4. Uso da conta</h3>
+      <ul><li>Mantenha seus dados de acesso em sigilo.</li><li>Esqueceu a senha? Fale com o suporte para recuperar o acesso com verificação.</li><li>O uso em mais de um aparelho segue as condições confirmadas no atendimento.</li></ul>
+      <h3>5. Privacidade</h3>
+      <p>Tratamos os dados dos clientes com responsabilidade e adotamos medidas de proteção. Para saber como seus dados são tratados ou pedir esclarecimentos, fale com a equipe pelos canais oficiais.</p>
+      <h3>6. Suporte</h3>
+      <p>O atendimento funciona 24 horas por dia pelo site fastplayer.shop e pelo WhatsApp oficial. Contrate apenas pelos canais oficiais.</p>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-brand">FAST<span>PLAYER</span></div>
+    <p style="color:var(--text-muted)">Player de mídia rápido e leve para Android TV, Fire Stick, TV Box e PC</p>
+    <div class="footer-links">
+      <a href="#inicio">Início</a><a href="#download">Download</a><a href="#planos">Planos</a><a href="#ajuda">Ajuda</a><a href="#dispositivos">Dispositivos</a><a href="#novidades">Novidades</a><a href="#depoimentos">Depoimentos</a><a href="#contato">Contato</a><a href="#instagram">Instagram</a><a href="#termos">Termos</a>
+    </div>
+    <p class="footer-copy">FastPlayer © 2026. Todos os direitos reservados. O FastPlayer é apenas um player de mídia. Cada usuário é responsável pelas suas próprias fontes de conteúdo. O teste gratuito de 24 horas está disponível para novos usuários.</p>
+  </div>
+</footer>
+
+<script>
+window.addEventListener('load',function(){setTimeout(function(){document.getElementById('preloader').classList.add('hidden')},450)});
+
+// Navegação entre páginas — cada página tem link direto via hash (#download, #ajuda, #planos…)
+var PAGES=['inicio','download','planos','ajuda','dispositivos','novidades','depoimentos','contato','instagram','termos'];
+function pageFromHash(){
+  var h=(window.location.hash||'').replace('#','').toLowerCase();
+  if(h==='tutoriais') return 'ajuda';
+  return PAGES.indexOf(h)>-1?h:'inicio';
+}
+function goToPage(name,updateHash){
+  if(PAGES.indexOf(name)===-1) name='inicio';
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  var pg=document.getElementById('page-'+name); if(pg) pg.classList.add('active');
+  document.querySelectorAll('#pagebar .page-btn').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-page')===name)});
+  if(updateHash!==false && window.location.hash!=='#'+name){
+    try{ history.pushState(null,'','#'+name); }
+    catch(e){ try{ window.location.hash=name; }catch(e2){} }
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+  requestAnimationFrame(observeReveals);
+  setTimeout(function(){document.querySelectorAll('.page.active .reveal').forEach(function(el){el.classList.add('visible')})},700);
+}
+// Cliques em links internos (#pagina): atualiza a página sem recarregar
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var name=(a.getAttribute('href')||'').replace('#','');
+    if(PAGES.indexOf(name)>-1){ e.preventDefault(); goToPage(name); }
+  });
+});
+// Abrir direto pelo link (ex.: …#download) e responder a voltar/avançar do navegador
+window.addEventListener('hashchange',function(){goToPage(pageFromHash(),false)});
+goToPage(pageFromHash(),false);
+
+// Tutoriais (abas)
+document.querySelectorAll('[data-tut]').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('[data-tut]').forEach(function(x){x.classList.remove('active')}); b.classList.add('active');
+  document.querySelectorAll('.tut-panel').forEach(function(p){p.classList.remove('active')});
+  document.getElementById('tut-'+b.getAttribute('data-tut')).classList.add('active');
+})});
+
+// Menu interno da Ajuda: rola até a seção sem trocar de página
+document.querySelectorAll('[data-scroll]').forEach(function(b){b.addEventListener('click',function(){
+  var t=document.getElementById(b.getAttribute('data-scroll'));
+  if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+})});
+
+// FAQ (dados baseados no manual de atendimento, adaptados ao app)
+var FAQS=[
+ ["O FastPlayer é um serviço de IPTV?","Não. O FastPlayer é apenas um player de mídia. Cada usuário adiciona as suas próprias fontes. Não vendemos canais, filmes ou séries."],
+ ["O teste gratuito realmente dura 24 horas?","Sim. Novos usuários testam todos os recursos do player por 24 horas, sem compromisso e sem pagar pelo teste."],
+ ["Em quais aparelhos o FastPlayer funciona?","Android TV / Google TV, TV Box Android, Fire Stick / Fire TV, PC com Windows e celulares Android compatíveis. Samsung (Tizen), LG (webOS), iPhone e Roku devem ser confirmados com o suporte, informando o modelo."],
+ ["Minha TV não é Smart. Consigo usar?","Sim: basta ligar um aparelho externo compatível, como uma TV Box ou um Fire Stick."],
+ ["Como faço o pagamento?","A forma de pagamento confirmada é o Pix, pelos canais oficiais. Escolha seu plano no atendimento, receba os dados oficiais, pague e envie o comprovante pelo canal oficial para agilizar a ativação."],
+ ["Vocês aceitam cartão ou boleto?","Atualmente, a forma de pagamento confirmada é o Pix."],
+ ["A instalação é difícil? Preciso de técnico?","Não. A instalação é guiada passo a passo e a orientação é remota, sem necessidade de técnico presencial. Se travar em alguma etapa, o suporte ajuda."],
+ ["O app está travando. O que faço?","Reinicie o app e o aparelho, verifique a internet, aproxime-se do roteador ou use cabo de rede. Se continuar, envie um print e o modelo do aparelho ao suporte."],
+ ["Como limpo o cache do aplicativo?","No Android: Configurações → Aplicativos → FastPlayer → Armazenamento → Limpar cache. Evite limpar os dados sem orientação do suporte."],
+ ["Qual internet eu preciso?","Uma conexão estável. Cabo de rede costuma ser mais estável que Wi-Fi, e a qualidade da imagem varia conforme a sua conexão."],
+ ["Esqueci minha senha. Como recupero?","Fale com o suporte: após a verificação, a equipe orienta a recuperação do acesso. Nunca compartilhe sua senha com terceiros."],
+ ["O atendimento funciona em quais horários?","24 horas por dia, todos os dias, inclusive fins de semana e feriados. Estamos na região do Centro de Suzano/SP e também atendemos online."],
+ ["Posso cancelar quando quiser?","Sim. Os planos são pré-pagos e sem fidelidade; durante o teste de 24h, nenhuma cobrança é feita se você cancelar dentro do período."]
+];
+var faqList=document.getElementById('faqList');
+FAQS.forEach(function(f,i){
+  var item=document.createElement('div'); item.className='glass-card faq-item reveal'+(i===0?' open':'');
+  item.setAttribute('data-text',(f[0]+' '+f[1]).toLowerCase());
+  item.innerHTML='<button class="faq-question" type="button"><span></span><i class="fa-solid fa-chevron-down"></i></button><div class="faq-answer"></div>';
+  item.querySelector('.faq-question span').textContent=f[0];
+  item.querySelector('.faq-answer').textContent=f[1];
+  item.querySelector('.faq-question').addEventListener('click',function(){item.classList.toggle('open')});
+  faqList.appendChild(item);
+});
+var faqSearch=document.getElementById('faqSearch'), faqEmpty=document.getElementById('faqEmpty');
+function filterFaq(){
+  var q=faqSearch.value.trim().toLowerCase(), visible=0;
+  faqList.querySelectorAll('.faq-item').forEach(function(it){
+    var show=!q||it.getAttribute('data-text').indexOf(q)>-1;
+    it.style.display=show?'':'none'; if(show)visible++;
+  });
+  faqEmpty.style.display=visible?'none':'block';
+}
+faqSearch.addEventListener('input',filterFaq);
+document.getElementById('faqClear').addEventListener('click',function(){faqSearch.value='';filterFaq();faqSearch.focus()});
+
+// Verificador de dispositivos
+var DEVICE_ANSWERS={
+ androidtv:"✅ Compatível! O FastPlayer tem suporte para Android TV / Google TV. Baixe pela página de Download e ative seu teste de 24h.",
+ tvbox:"✅ Compatível! TV Box com Android funciona com o FastPlayer. Só atenção: modelos muito básicos podem ter desempenho limitado.",
+ fire:"✅ Compatível! Fire TV Stick e Fire TV são suportados, com instalação pelo site oficial fastplayer.shop.",
+ pc:"✅ Compatível! Baixe o instalador .exe para Windows na página de Download.",
+ celular:"✅ Compatível! Celulares e tablets Android compatíveis podem usar o aplicativo.",
+ samsung:"ℹ️ A confirmar: TVs Samsung usam o sistema Tizen e a compatibilidade depende do modelo. Informe marca e modelo ao suporte — ou use uma TV Box / Fire Stick na sua Samsung.",
+ lg:"ℹ️ A confirmar: TVs LG usam o webOS e a compatibilidade depende do modelo. Informe o modelo ao suporte — ou use uma TV Box / Fire Stick na sua LG.",
+ antiga:"✅ Tem solução! Sua TV antiga funciona com um aparelho externo compatível ligado nela, como uma TV Box ou um Fire Stick.",
+ outros:"ℹ️ A confirmar: iPhone/iPad, Roku, Apple TV e consoles não têm compatibilidade confirmada. Fale com o suporte informando o aparelho, ou use Android TV, TV Box, Fire Stick ou PC."
+};
+document.getElementById('deviceSelect').addEventListener('change',function(){
+  document.getElementById('deviceResult').textContent=DEVICE_ANSWERS[this.value]||'';
+});
+
+// Scroll reveal
+var observer=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:0,rootMargin:'300px 0px'});
+function observeReveals(){document.querySelectorAll('.reveal:not(.visible)').forEach(function(el){observer.observe(el)})}
+observeReveals();
+// Segurança: nada fica invisível se o observador não disparar
+setTimeout(function(){document.querySelectorAll('.page.active .reveal').forEach(function(el){el.classList.add('visible')})},900);
+
+// Cursor trail vermelho (igual à longpage) — só com mouse e sem reduced-motion
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(pointer: fine)').matches){
+  var canvas=document.getElementById('cursor-trail'),ctx=canvas.getContext('2d'),particles=[];
+  function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+  resize(); window.addEventListener('resize',resize);
+  window.addEventListener('mousemove',function(e){for(var i=0;i<2;i++)particles.push({x:e.clientX,y:e.clientY,r:Math.random()*4+2,a:.7,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2})});
+  (function anim(){ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(var i=particles.length-1;i>=0;i--){var p=particles[i];p.x+=p.vx;p.y+=p.vy;p.a-=.025;p.r*=.96;
+      if(p.a<=0){particles.splice(i,1);continue}
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(229,9,20,'+p.a+')';ctx.shadowColor='rgba(229,9,20,.8)';ctx.shadowBlur=12;ctx.fill();}
+    requestAnimationFrame(anim)})();
+} else { document.getElementById('cursor-trail').style.display='none'; }
+</script>
+</body>
+</html>
