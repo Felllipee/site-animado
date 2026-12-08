@@ -34,6 +34,7 @@ export default function Navbar() {
     { name: 'Benefícios', href: '#benefits' },
     { name: 'Planos', href: '#plans' },
     { name: 'Dúvidas', href: '#faq' },
+    { name: 'Ajuda', href: '/paginas.html#ajuda' },
   ];
 
   return (
