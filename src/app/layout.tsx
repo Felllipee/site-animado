@@ -4,7 +4,6 @@ import "./globals.css";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 import CursorTrail from "@/components/ui/CursorTrail";
 import SeasonalEffects from "@/components/ui/SeasonalEffects";
-import Preloader from "@/components/ui/Preloader";
 import { getTrending } from "@/lib/tmdb";
 
 const inter = Inter({
@@ -35,7 +34,6 @@ export default async function RootLayout({
       className={`${inter.variable} ${outfit.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-black text-white overflow-x-hidden font-inter">
-        <Preloader />
         <SeasonalEffects />
         <CursorTrail />
         <SmoothScroll>
