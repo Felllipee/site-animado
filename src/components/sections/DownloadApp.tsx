@@ -11,7 +11,7 @@ export default function DownloadApp() {
       video: "https://www.dropbox.com/scl/fi/mth4bvohzmci2ta2b95pv/VID-20260216-WA0001.mp4?rlkey=gxz4klgrwpfxxdmnhlkzfzncx&st=m2paoyhh&dl=1",
       poster: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=1280&h=720&auto=format&fit=crop",
       btnText: "Baixar APK",
-      link: "https://github.com/Felllipee/site-animado/releases/download/v1.0.0/FastPlayer_Oficial.apk"
+      link: "https://fastplayer.shop/baixar-apk/"
     },
     {
       title: "Renovar Assinatura Pelo App",
@@ -20,7 +20,7 @@ export default function DownloadApp() {
       video: "https://www.dropbox.com/scl/fi/6zuvc2gju8ysihzmgwsd4/VID-20260216-WA0000.mp4?rlkey=u7mii9n9yyd5wjq9ybrmg07av&st=br4s7a7j&dl=1",
       poster: "https://images.unsplash.com/photo-1593784991095-a205069470b6?q=80&w=1280&h=720&auto=format&fit=crop",
       btnText: "Baixar APK",
-      link: "https://github.com/Felllipee/site-animado/releases/download/v1.0.0/FastPlayer_Oficial.apk"
+      link: "https://fastplayer.shop/baixar-apk/"
     },
     {
       title: "Android TV / Fire TV",
@@ -29,7 +29,7 @@ export default function DownloadApp() {
       video: "https://www.dropbox.com/scl/fi/mth4bvohzmci2ta2b95pv/VID-20260216-WA0001.mp4?rlkey=gxz4klgrwpfxxdmnhlkzfzncx&st=m2paoyhh&dl=1",
       poster: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?q=80&w=1280&h=720&auto=format&fit=crop",
       btnText: "Baixar APK",
-      link: "https://github.com/Felllipee/site-animado/releases/download/v1.0.0/FastPlayer_Oficial.apk"
+      link: "https://fastplayer.shop/baixar-apk/"
     }
   ];
 
