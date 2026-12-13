@@ -10,7 +10,9 @@ export default function FastLinkAdmin() {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Config state
-  const [githubToken, setGithubToken] = useState('');
+  // O token de admin fica SOMENTE em memória (nunca no localStorage):
+  // ele é enviado no cabeçalho da chamada à API e some ao fechar a página.
+  const [adminToken, setAdminToken] = useState('');
   const [repoOwner, setRepoOwner] = useState('');
   const [repoName, setRepoName] = useState('');
 
@@ -24,17 +26,19 @@ export default function FastLinkAdmin() {
   const [statusMessage, setStatusMessage] = useState({ text: '', type: '' });
 
   useEffect(() => {
-    // Load config from localStorage when component mounts
-    setGithubToken(localStorage.getItem('fastlink_gh_token') || '');
+    // Carrega apenas dados não secretos (usuário/repositório).
+    // Remove qualquer token salvo por versões antigas do painel.
+    localStorage.removeItem('fastlink_gh_token');
     setRepoOwner(localStorage.getItem('fastlink_gh_owner') || '');
     setRepoName(localStorage.getItem('fastlink_gh_repo') || '');
   }, []);
 
   const saveConfig = () => {
-    localStorage.setItem('fastlink_gh_token', githubToken);
+    // O token NÃO é salvo no navegador: fica só na memória desta página.
+    localStorage.removeItem('fastlink_gh_token');
     localStorage.setItem('fastlink_gh_owner', repoOwner);
     localStorage.setItem('fastlink_gh_repo', repoName);
-    setStatusMessage({ text: 'Configurações salvas no seu navegador!', type: 'success' });
+    setStatusMessage({ text: 'Configurações salvas! (o token não fica salvo no navegador)', type: 'success' });
     setTimeout(() => setStatusMessage({ text: '', type: '' }), 3000);
   };
 
@@ -55,11 +59,8 @@ export default function FastLinkAdmin() {
     try {
       const res = await fetch('/api/github', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-admin-token': adminToken },
         body: JSON.stringify({
-          githubToken,
-          repoOwner,
-          repoName,
           slug,
           title,
           image,
@@ -207,8 +208,8 @@ export default function FastLinkAdmin() {
                       </div>
                       <div className="grid grid-cols-1 gap-6 mb-6">
                         <div>
-                          <label className="block text-xs font-bold text-gray-400 uppercase mb-2">GitHub Token (Opcional - Já configurado no servidor)</label>
-                          <input type="password" value={githubToken} onChange={(e) => setGithubToken(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-[#1a1a1a] border border-[#333] text-gray-500 focus:border-primary focus:outline-none transition-colors" placeholder="Seguro no servidor. Preencha apenas se quiser sobrescrever." />
+                          <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Token de Admin (o mesmo configurado no servidor)</label>
+                          <input type="password" value={adminToken} onChange={(e) => setAdminToken(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-[#1a1a1a] border border-[#333] text-gray-500 focus:border-primary focus:outline-none transition-colors" placeholder="Não fica salvo no navegador. Digite a cada uso." />
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
