@@ -19,6 +19,9 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   title: "FastPlayer Premium",
   description: "O melhor IPTV do mercado com interface de luxo.",
+  // Alternativa de segurança para hospedagem estática (onde cabeçalhos HTTP
+  // do next.config não são aplicados): limita o vazamento de referrer.
+  referrer: "strict-origin-when-cross-origin",
 };
 
 export default async function RootLayout({
