@@ -34,7 +34,7 @@ export default function Footer() {
           <div>
             <h3 className="text-lg font-bold mb-4 font-outfit text-white">Suporte</h3>
             <ul className="space-y-2 text-sm text-gray-400">
-              <li><a href="https://wa.me/5511953390946" className="hover:text-white transition">Central de Ajuda</a></li>
+              <li><a href="https://wa.me/5511953390946?text=Ol%C3%A1%21%20Preciso%20de%20ajuda%20com%20o%20FastPlayer." className="hover:text-white transition">Central de Ajuda</a></li>
               <li><a href="#faq" className="hover:text-white transition">Perguntas Frequentes</a></li>
             </ul>
           </div>

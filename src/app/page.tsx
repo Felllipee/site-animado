@@ -42,7 +42,7 @@ export default async function Home() {
                 Entretenimento sem limites está a apenas um clique de distância. Junte-se a milhares de assinantes satisfeitos.
               </p>
               <a 
-                href="https://wa.me/5511953390946" 
+                href="https://wa.me/5511953390946?text=Ol%C3%A1%21%20Quero%20fazer%20o%20teste%20gr%C3%A1tis%20do%20FastPlayer." 
                 target="_blank"
                 rel="noreferrer"
                 className="btn-netflix px-12 py-5 rounded-xl text-xl font-medium inline-block shadow-lg shadow-primary/20 hover:scale-105 transition-transform"
