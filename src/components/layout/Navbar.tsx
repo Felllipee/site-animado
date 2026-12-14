@@ -69,7 +69,7 @@ export default function Navbar() {
             </a>
           ))}
           <a
-            href="https://wa.me/5511953390946"
+            href="https://wa.me/5511953390946?text=Ol%C3%A1%21%20Quero%20assinar%20o%20FastPlayer."
             target="_blank"
             rel="noreferrer"
             className="btn-netflix px-6 py-2 rounded-full font-medium text-sm"
@@ -110,7 +110,7 @@ export default function Navbar() {
               </a>
             ))}
             <a
-              href="https://wa.me/5511953390946"
+              href="https://wa.me/5511953390946?text=Ol%C3%A1%21%20Quero%20assinar%20o%20FastPlayer."
               target="_blank"
               rel="noreferrer"
               className="text-primary font-bold mt-4"

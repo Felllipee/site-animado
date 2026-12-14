@@ -69,7 +69,7 @@ export default function Hero() {
             className="flex flex-col sm:flex-row justify-center items-center gap-6"
           >
             <a 
-              href="https://wa.me/5511953390946" 
+              href="https://wa.me/5511953390946?text=Ol%C3%A1%21%20Quero%20assinar%20o%20FastPlayer." 
               target="_blank"
               rel="noreferrer"
               className="relative group overflow-hidden rounded-full p-[1px]"
@@ -84,7 +84,7 @@ export default function Hero() {
             </a>
             
             <a 
-              href="https://wa.me/5511953390946" 
+              href="https://wa.me/5511953390946?text=Ol%C3%A1%21%20Quero%20fazer%20o%20teste%20gr%C3%A1tis%20do%20FastPlayer." 
               className="group text-gray-400 hover:text-white transition-colors flex items-center gap-2 font-medium"
             >
               <div className="w-12 h-12 rounded-full border border-gray-700 flex items-center justify-center group-hover:border-white transition-colors">

@@ -9,6 +9,7 @@ export default function Pricing() {
   const plans = [
     {
       title: "Plano Mensal",
+      whatsappText: "Olá! Quero assinar o plano Mensal (R$ 30) do FastPlayer.",
       price: "30",
       period: "/mês",
       features: [
@@ -21,6 +22,7 @@ export default function Pricing() {
     },
     {
       title: "Plano Trimestral",
+      whatsappText: "Olá! Quero assinar o plano Trimestral (R$ 80) do FastPlayer.",
       price: "80",
       period: "/3 meses",
       features: [
@@ -34,6 +36,7 @@ export default function Pricing() {
     },
     {
       title: "Plano Semestral",
+      whatsappText: "Olá! Quero assinar o plano Semestral (R$ 150) do FastPlayer.",
       price: "150",
       period: "/6 meses",
       features: [
@@ -47,6 +50,7 @@ export default function Pricing() {
     },
     {
       title: "Plano Anual",
+      whatsappText: "Olá! Quero assinar o plano Anual (R$ 280) do FastPlayer.",
       price: "280",
       period: "/1 ano",
       features: [
@@ -138,7 +142,7 @@ export default function Pricing() {
                     ))}
                   </ul>
                   <a 
-                    href="https://wa.me/5511953390946" 
+                    href={`https://wa.me/5511953390946?text=${encodeURIComponent(plan.whatsappText)}`} 
                     target="_blank" 
                     rel="noreferrer"
                     className={`mt-4 w-full py-3 rounded-xl font-bold block text-center transition-all ${
