@@ -7,3 +7,4 @@ Download direto: https://fastplayer.shop/baixar-apk/ (redireciona para /FastPlay
 Codigo Downloader: 1148525.
 
 Publicado em 24/12/2026: download direto pelo GitHub, sem Drive.
+Retry deploy 24/12.
