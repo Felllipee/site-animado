@@ -1,5 +1,17 @@
 import type { NextConfig } from "next";
 
+// O deploy roda `next build` direto (nao `npm run build`), entao o APK e
+// montado aqui, no carregamento da config, para o export estatico copiar
+// public/FastPlayer_15.apk para out/ e o /baixar-apk/ baixar direto, sem Drive.
+// So no build: dev/start nao montam nada. Se as partes nao existirem, nao quebra.
+if (process.argv.includes("build")) {
+  try {
+    require("./scripts/montar-apk.js").montarApk();
+  } catch (e) {
+    console.warn("APK nao montado:", e instanceof Error ? e.message : e);
+  }
+}
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
