@@ -42,3 +42,7 @@ next-env.d.ts
 
 # exemplo de variáveis (sem valores) pode ser versionado
 !.env.example
+
+# APK montado no build e suas partes: fora da varredura do Tailwind/Next
+/apk-parts/
+/public/FastPlayer_15.apk
