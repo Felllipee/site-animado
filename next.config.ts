@@ -8,7 +8,7 @@ import os from "os";
 // montado aqui, no carregamento da config, para o export estatico copiar
 // public/FastPlayer_15.apk para out/ e o /baixar-apk/ baixar direto, sem Drive.
 // Inline (sem require de script externo) para nao falhar na transpilacao da config.
-if (process.argv.includes("build")) {
+{
   try {
     const destino = path.join(process.cwd(), "public", "FastPlayer_15.apk");
     if (!(fs.existsSync(destino) && fs.statSync(destino).size === 48849665)) {
@@ -23,7 +23,7 @@ if (process.argv.includes("build")) {
       console.log("FastPlayer_15.apk montado em public/", apk.length, "bytes");
     }
   } catch (e) {
-    console.warn("APK nao montado:", e instanceof Error ? e.message : e);
+    throw e;
   }
 }
 
